@@ -300,11 +300,56 @@
     }
     .wb-full {
       object-fit: contain;
-      height: 44px;
-      max-width: 260px;
+      height: 40px;
+      max-width: 168px;
       background: #000;
       border-radius: 8px;
     }
+    .desk {
+      display: flex;
+      gap: 8px;
+      margin: 0 0 8px;
+      position: sticky;
+      top: 0;
+      z-index: 4;
+      padding: 8px 0 10px;
+      background: var(--bg);
+    }
+    .desk button {
+      flex: 1 1 0;
+      min-width: 0;
+      min-height: 62px;
+      padding: 8px 4px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      background: var(--surface);
+      border-radius: 14px;
+    }
+    .desk button img {
+      height: 22px;
+      width: 100%;
+      max-width: 72px;
+      object-fit: contain;
+      pointer-events: none;
+    }
+    .desk button[data-sheet="fuel"] img { background: #fff; border-radius: 4px; }
+    .desk button[data-sheet="ym"] img,
+    .desk button[data-sheet="wb"] img { background: #000; border-radius: 4px; }
+    .desk button span {
+      font-size: 10px;
+      line-height: 1;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .desk button.on {
+      box-shadow: 0 0 0 1px var(--fg);
+      background: var(--surface-hover);
+    }
+    .sheet { display: none; scroll-margin-top: 88px; }
+    .sheet.on { display: block; }
     .ym-full {
       height: 40px;
       width: auto;
@@ -520,7 +565,7 @@
   </div>
 </header>
 <div id="fbWarn" class="warn">Нет связи с облаком. Пишу в память телефона.</div>
-<p id="guestNote" class="note">Покупки и заправки можно записать сразу. Приход и выдачу вносит Наташа — кнопка «Войти».</p>
+<p id="guestNote" class="note">Покупки и заправки — в площадках под диаграммами. Приход и выдачу вносит Наташа — кнопка «Войти».</p>
 
 <div class="grid4">
   <div class="card"><div class="label">Пришло</div><div class="val" id="sIncome">0 ₽</div></div>
@@ -547,189 +592,6 @@
     <div class="row"><span>Остаток</span><b id="balNatalia">0 ₽</b></div>
   </section>
 </div>
-
-<section class="card" id="secCharts">
-  <h2>Расходы</h2>
-  <p class="tiny" style="margin-top:4px;margin-bottom:12px">Ozon, Wildberries, Я.Маркет, топливо и прочее — кто сколько потратил</p>
-  <div class="donut-row">
-    <div class="donut-card on" data-who="nastya">
-      <div class="donut" id="donutNastya">
-        <svg viewBox="0 0 140 140" width="112" height="112" aria-hidden="true">
-          <circle class="donut-track" cx="70" cy="70" r="46" fill="none" stroke-width="16"/>
-          <g class="slices"></g>
-        </svg>
-      </div>
-      <div class="tiny">Настя</div>
-      <div class="val" id="totalNastyaM">0 ₽</div>
-    </div>
-    <div class="donut-card" data-who="natalia">
-      <div class="donut" id="donutNatalia">
-        <svg viewBox="0 0 140 140" width="112" height="112" aria-hidden="true">
-          <circle class="donut-track" cx="70" cy="70" r="46" fill="none" stroke-width="16"/>
-          <g class="slices"></g>
-        </svg>
-      </div>
-      <div class="tiny">Наташа</div>
-      <div class="val" id="totalNataliaM">0 ₽</div>
-    </div>
-  </div>
-  <div class="grid2" id="placeGrid"></div>
-  <p class="tiny filter-chip" id="platFilterHint" style="display:none"></p>
-</section>
-
-<section class="card" id="secFuel">
-  <div class="fuel-head">
-    <img class="gpn-full" src="gazprom-neft.png" alt="Газпромнефть">
-    <div>
-      <h2>Топливо</h2>
-      <div class="tiny" id="fuelMonthLabel">этот месяц</div>
-    </div>
-  </div>
-  <div class="grid3" style="margin-top:12px">
-    <div class="mini"><div class="label">Пополнено</div><div class="val" id="sFuelIn">0 ₽</div><div class="tiny">в этом месяце</div></div>
-    <div class="mini"><div class="label">Списано</div><div class="val" id="sFuelOut">0 ₽</div><div class="tiny">в этом месяце</div></div>
-    <div class="mini"><div class="label">Остаток</div><div class="val" id="sFuelCard">0 ₽</div><div class="tiny">на карте сейчас</div></div>
-  </div>
-  <form id="fuelForm">
-    <div class="ops" id="fuelOps">
-      <button type="button" class="op" data-fuel="fuel" id="fuelTopupBtn">Положить на карту</button>
-      <button type="button" class="op on" data-fuel="fuel_spend">Заправка</button>
-    </div>
-    <div id="fuelWhoWrap">
-      <div class="ops">
-        <button type="button" class="op on" data-fuelfor="nastya">Заправилась Настя</button>
-        <button type="button" class="op" data-fuelfor="natalia">Заправилась Наташа</button>
-      </div>
-    </div>
-    <div class="grid2">
-      <div><label>Сумма, ₽</label><input id="fuelAmount" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" /></div>
-      <div><label>Дата</label><input id="fuelDate" type="date" required /></div>
-    </div>
-    <div><label>Комментарий</label><input id="fuelComment" placeholder="Газпромнефть" /></div>
-    <button class="primary" type="submit" id="fuelSubmit">Записать заправку</button>
-    <p class="tiny">Пополнение только кладёт деньги на карту — с зарплаты ещё не снимает. Заправка списывает карту и долю той, кто заправилась.</p>
-  </form>
-  <details class="hist">
-    <summary>История</summary>
-    <ul id="fuelList"></ul>
-  </details>
-</section>
-
-<section class="card" id="secYm">
-  <div class="fuel-head">
-    <img class="ym-full" src="ym.png" alt="Яндекс Маркет">
-    <div>
-      <h2>Я.Маркет</h2>
-      <div class="tiny">депозит площадки · с доли после покупки</div>
-    </div>
-  </div>
-  <div class="grid3" style="margin-top:12px">
-    <div class="mini"><div class="label">Пополнено</div><div class="val" id="sYmIn">0 ₽</div></div>
-    <div class="mini"><div class="label">Списано</div><div class="val" id="sYmOut">0 ₽</div></div>
-    <div class="mini"><div class="label">Остаток</div><div class="val" id="sYmCard">0 ₽</div></div>
-  </div>
-  <form id="ymForm">
-    <div class="ops" id="ymOps">
-      <button type="button" class="op" data-ym="ym" id="ymTopupBtn">Пополнить депозит</button>
-      <button type="button" class="op on" data-ym="ym_spend">Покупка с депозита</button>
-    </div>
-    <div id="ymWhoWrap">
-      <div class="ops">
-        <button type="button" class="op on" data-ymfor="nastya">Купила Настя</button>
-        <button type="button" class="op" data-ymfor="natalia">Купила Наташа</button>
-      </div>
-    </div>
-    <div class="grid2">
-      <div><label>Сумма, ₽</label><input id="ymAmount" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" /></div>
-      <div><label>Дата</label><input id="ymDate" type="date" required /></div>
-    </div>
-    <div><label>Что купили</label><input id="ymComment" placeholder="Чайник, набор посуды" /></div>
-    <button class="primary" type="submit" id="ymSubmit">Записать покупку</button>
-    <p class="tiny">Пополнение только кладёт деньги на Я.Маркет — с зарплаты ещё не снимает. Покупка списывает депозит и долю той, кто купил.</p>
-  </form>
-  <details class="hist">
-    <summary>История</summary>
-    <ul id="ymList"></ul>
-  </details>
-</section>
-
-<section class="card" id="secOzon">
-  <div class="fuel-head">
-    <img class="ozon-full" src="ozon.jpg" alt="Ozon">
-    <div>
-      <h2>Ozon</h2>
-      <div class="tiny">с доли той, кто купил</div>
-    </div>
-  </div>
-  <form id="marketForm">
-    <div class="ops">
-      <button type="button" class="op on" data-who="nastya">Купила Настя</button>
-      <button type="button" class="op" data-who="natalia">Купила Наташа</button>
-    </div>
-    <div class="grid2">
-      <div><label>Сумма, ₽</label><input id="marketAmount" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" /></div>
-      <div><label>Дата</label><input id="marketDate" type="date" required /></div>
-    </div>
-    <div><label>Что купили</label><input id="marketComment" placeholder="Наушники, зарядка" /></div>
-    <button class="primary" type="submit">Записать покупку</button>
-  </form>
-  <details class="hist">
-    <summary>История</summary>
-    <ul id="marketList"></ul>
-  </details>
-</section>
-
-<section class="card" id="secWb">
-  <div class="fuel-head">
-    <img class="wb-full" src="wb.png" alt="Wildberries">
-    <div>
-      <h2>Wildberries</h2>
-      <div class="tiny">с доли той, кто купил</div>
-    </div>
-  </div>
-  <form id="wbForm">
-    <div class="ops">
-      <button type="button" class="op on" data-who="nastya">Купила Настя</button>
-      <button type="button" class="op" data-who="natalia">Купила Наташа</button>
-    </div>
-    <div class="grid2">
-      <div><label>Сумма, ₽</label><input id="wbAmount" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" /></div>
-      <div><label>Дата</label><input id="wbDate" type="date" required /></div>
-    </div>
-    <div><label>Что купили</label><input id="wbComment" placeholder="Наушники, зарядка" /></div>
-    <button class="primary" type="submit">Записать покупку</button>
-  </form>
-  <details class="hist">
-    <summary>История</summary>
-    <ul id="wbList"></ul>
-  </details>
-</section>
-
-<section class="card" id="secOther">
-  <div class="fuel-head">
-    <img class="other-full" src="other.jpg" alt="Прочее">
-    <div>
-      <h2>Прочее</h2>
-      <div class="tiny">с доли той, кто потратил</div>
-    </div>
-  </div>
-  <form id="spendForm">
-    <div class="ops">
-      <button type="button" class="op on" data-spend="nastya">Потратила Настя</button>
-      <button type="button" class="op" data-spend="natalia">Потратила Наташа</button>
-    </div>
-    <div class="grid2">
-      <div><label>Сумма, ₽</label><input id="spendAmount" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" /></div>
-      <div><label>Дата</label><input id="spendDate" type="date" required /></div>
-    </div>
-    <div><label>Где и что купили</label><input id="spendComment" placeholder="Аптека, продукты, такси" /></div>
-    <button class="primary" type="submit">Записать трату</button>
-  </form>
-  <details class="hist">
-    <summary>История</summary>
-    <ul id="spendList"></ul>
-  </details>
-</section>
 
 <div class="tabs">
   <button class="on" data-tab="work" type="button">Касса</button>
@@ -771,6 +633,198 @@
   <p id="empty" class="tiny" style="padding:16px 0;display:none">Пока пусто</p>
 </section>
 
+<section class="card" id="secCharts">
+  <h2>Расходы</h2>
+  <p class="tiny" style="margin-top:4px;margin-bottom:12px">Ozon, Wildberries, Я.Маркет, топливо и прочее — кто сколько потратил</p>
+  <div class="donut-row">
+    <div class="donut-card on" data-who="nastya">
+      <div class="donut" id="donutNastya">
+        <svg viewBox="0 0 140 140" width="112" height="112" aria-hidden="true">
+          <circle class="donut-track" cx="70" cy="70" r="46" fill="none" stroke-width="16"/>
+          <g class="slices"></g>
+        </svg>
+      </div>
+      <div class="tiny">Настя</div>
+      <div class="val" id="totalNastyaM">0 ₽</div>
+    </div>
+    <div class="donut-card" data-who="natalia">
+      <div class="donut" id="donutNatalia">
+        <svg viewBox="0 0 140 140" width="112" height="112" aria-hidden="true">
+          <circle class="donut-track" cx="70" cy="70" r="46" fill="none" stroke-width="16"/>
+          <g class="slices"></g>
+        </svg>
+      </div>
+      <div class="tiny">Наташа</div>
+      <div class="val" id="totalNataliaM">0 ₽</div>
+    </div>
+  </div>
+  <div class="grid2" id="placeGrid"></div>
+  <p class="tiny filter-chip" id="platFilterHint" style="display:none"></p>
+</section>
+
+<div class="desk" id="desk">
+  <button type="button" data-sheet="fuel"><img src="gazprom-neft.png" alt=""><span>Топливо</span></button>
+  <button type="button" data-sheet="ym"><img src="ym.png" alt=""><span>Маркет</span></button>
+  <button type="button" data-sheet="ozon"><img src="ozon.jpg" alt=""><span>Ozon</span></button>
+  <button type="button" data-sheet="wb"><img src="wb.png" alt=""><span>WB</span></button>
+  <button type="button" data-sheet="other"><img src="other.jpg" alt=""><span>Прочее</span></button>
+</div>
+<p class="tiny" id="deskHint">Нажмите площадку — откроется только её форма. Ещё раз — спрячется.</p>
+
+<section class="card sheet" id="secFuel">
+  <div class="fuel-head">
+    <img class="gpn-full" src="gazprom-neft.png" alt="Газпромнефть">
+    <div>
+      <h2>Топливо</h2>
+      <div class="tiny" id="fuelMonthLabel">этот месяц</div>
+    </div>
+  </div>
+  <div class="grid3" style="margin-top:12px">
+    <div class="mini"><div class="label">Пополнено</div><div class="val" id="sFuelIn">0 ₽</div><div class="tiny">в этом месяце</div></div>
+    <div class="mini"><div class="label">Списано</div><div class="val" id="sFuelOut">0 ₽</div><div class="tiny">в этом месяце</div></div>
+    <div class="mini"><div class="label">Остаток</div><div class="val" id="sFuelCard">0 ₽</div><div class="tiny">на карте сейчас</div></div>
+  </div>
+  <form id="fuelForm">
+    <div class="ops" id="fuelOps">
+      <button type="button" class="op" data-fuel="fuel" id="fuelTopupBtn">Положить на карту</button>
+      <button type="button" class="op on" data-fuel="fuel_spend">Заправка</button>
+    </div>
+    <div id="fuelWhoWrap">
+      <div class="ops">
+        <button type="button" class="op on" data-fuelfor="nastya">Заправилась Настя</button>
+        <button type="button" class="op" data-fuelfor="natalia">Заправилась Наташа</button>
+      </div>
+    </div>
+    <div class="grid2">
+      <div><label>Сумма, ₽</label><input id="fuelAmount" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" /></div>
+      <div><label>Дата</label><input id="fuelDate" type="date" required /></div>
+    </div>
+    <div><label>Комментарий</label><input id="fuelComment" placeholder="Газпромнефть" /></div>
+    <button class="primary" type="submit" id="fuelSubmit">Записать заправку</button>
+    <p class="tiny">Пополнение только кладёт деньги на карту — с зарплаты ещё не снимает. Заправка списывает карту и долю той, кто заправилась.</p>
+  </form>
+  <details class="hist">
+    <summary>История</summary>
+    <ul id="fuelList"></ul>
+  </details>
+</section>
+
+<section class="card sheet" id="secYm">
+  <div class="fuel-head">
+    <img class="ym-full" src="ym.png" alt="Яндекс Маркет">
+    <div>
+      <h2>Я.Маркет</h2>
+      <div class="tiny">депозит площадки · с доли после покупки</div>
+    </div>
+  </div>
+  <div class="grid3" style="margin-top:12px">
+    <div class="mini"><div class="label">Пополнено</div><div class="val" id="sYmIn">0 ₽</div></div>
+    <div class="mini"><div class="label">Списано</div><div class="val" id="sYmOut">0 ₽</div></div>
+    <div class="mini"><div class="label">Остаток</div><div class="val" id="sYmCard">0 ₽</div></div>
+  </div>
+  <form id="ymForm">
+    <div class="ops" id="ymOps">
+      <button type="button" class="op" data-ym="ym" id="ymTopupBtn">Пополнить депозит</button>
+      <button type="button" class="op on" data-ym="ym_spend">Покупка с депозита</button>
+    </div>
+    <div id="ymWhoWrap">
+      <div class="ops">
+        <button type="button" class="op on" data-ymfor="nastya">Купила Настя</button>
+        <button type="button" class="op" data-ymfor="natalia">Купила Наташа</button>
+      </div>
+    </div>
+    <div class="grid2">
+      <div><label>Сумма, ₽</label><input id="ymAmount" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" /></div>
+      <div><label>Дата</label><input id="ymDate" type="date" required /></div>
+    </div>
+    <div><label>Что купили</label><input id="ymComment" placeholder="Чайник, набор посуды" /></div>
+    <button class="primary" type="submit" id="ymSubmit">Записать покупку</button>
+    <p class="tiny">Пополнение только кладёт деньги на Я.Маркет — с зарплаты ещё не снимает. Покупка списывает депозит и долю той, кто купил.</p>
+  </form>
+  <details class="hist">
+    <summary>История</summary>
+    <ul id="ymList"></ul>
+  </details>
+</section>
+
+<section class="card sheet" id="secOzon">
+  <div class="fuel-head">
+    <img class="ozon-full" src="ozon.jpg" alt="Ozon">
+    <div>
+      <h2>Ozon</h2>
+      <div class="tiny">с доли той, кто купил</div>
+    </div>
+  </div>
+  <form id="marketForm">
+    <div class="ops">
+      <button type="button" class="op on" data-who="nastya">Купила Настя</button>
+      <button type="button" class="op" data-who="natalia">Купила Наташа</button>
+    </div>
+    <div class="grid2">
+      <div><label>Сумма, ₽</label><input id="marketAmount" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" /></div>
+      <div><label>Дата</label><input id="marketDate" type="date" required /></div>
+    </div>
+    <div><label>Что купили</label><input id="marketComment" placeholder="Наушники, зарядка" /></div>
+    <button class="primary" type="submit">Записать покупку</button>
+  </form>
+  <details class="hist">
+    <summary>История</summary>
+    <ul id="marketList"></ul>
+  </details>
+</section>
+
+<section class="card sheet" id="secWb">
+  <div class="fuel-head">
+    <img class="wb-full" src="wb.png" alt="Wildberries">
+    <div>
+      <h2>Wildberries</h2>
+      <div class="tiny">с доли той, кто купил</div>
+    </div>
+  </div>
+  <form id="wbForm">
+    <div class="ops">
+      <button type="button" class="op on" data-who="nastya">Купила Настя</button>
+      <button type="button" class="op" data-who="natalia">Купила Наташа</button>
+    </div>
+    <div class="grid2">
+      <div><label>Сумма, ₽</label><input id="wbAmount" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" /></div>
+      <div><label>Дата</label><input id="wbDate" type="date" required /></div>
+    </div>
+    <div><label>Что купили</label><input id="wbComment" placeholder="Наушники, зарядка" /></div>
+    <button class="primary" type="submit">Записать покупку</button>
+  </form>
+  <details class="hist">
+    <summary>История</summary>
+    <ul id="wbList"></ul>
+  </details>
+</section>
+
+<section class="card sheet" id="secOther">
+  <div class="fuel-head">
+    <img class="other-full" src="other.jpg" alt="Прочее">
+    <div>
+      <h2>Прочее</h2>
+      <div class="tiny">с доли той, кто потратил</div>
+    </div>
+  </div>
+  <form id="spendForm">
+    <div class="ops">
+      <button type="button" class="op on" data-spend="nastya">Потратила Настя</button>
+      <button type="button" class="op" data-spend="natalia">Потратила Наташа</button>
+    </div>
+    <div class="grid2">
+      <div><label>Сумма, ₽</label><input id="spendAmount" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" /></div>
+      <div><label>Дата</label><input id="spendDate" type="date" required /></div>
+    </div>
+    <div><label>Где и что купили</label><input id="spendComment" placeholder="Аптека, продукты, такси" /></div>
+    <button class="primary" type="submit">Записать трату</button>
+  </form>
+  <details class="hist">
+    <summary>История</summary>
+    <ul id="spendList"></ul>
+  </details>
+</section>
+
 <footer class="foot">
   <details class="hist help">
     <summary>Как пользоваться</summary>
@@ -779,6 +833,7 @@
       <p><b>Как делим.</b> С прихода Насте 70%, Наташе 30%. Потом с доли каждой снимаются её покупки и заправки.</p>
       <p><b>Топливо и Я.Маркет.</b> Пополнение только кладёт деньги на карту или депозит — зарплату ещё не трогает. Списывается, когда заправились или купили, и только у той, кто потратила.</p>
       <p><b>Ozon, Wildberries и Прочее.</b> Сразу с доли той, кто купила.</p>
+      <p><b>Площадки.</b> Под диаграммами пять знаков. Открыта одна форма, повторное нажатие её прячет.</p>
       <p><b>Цифры в шапке.</b> Пришло — все поступления. Касса = пришло минус выданные зарплаты, покупки, топливо и Я.Маркет. Если там минус — расходов и отложенного на карту и депозит больше, чем пришло, ждите следующий приход. Топливо и Я.Маркет — сколько лежит на карте и депозите.</p>
       <p><b>История.</b> В каждом блоке открывается стрелкой. Полный список — вкладка «История». CSV — таблица в Excel. «Сброс» сначала скачивает архив, потом очищает. «Вернуть» загружает этот архив.</p>
       <p><b>Дата</b> сама ставит сегодняшний день. Если запись за вчера — дату можно сменить.</p>
@@ -881,27 +936,45 @@
       platFilterHint.textContent = "";
     }
   }
-  function bindPlat() {
-    function pick(id, scroll) {
-      platFilter = platFilter === id ? null : id;
-      if (scroll && platFilter && CATS[platFilter] && CATS[platFilter].sec) {
-        var box = document.getElementById(CATS[platFilter].sec);
-        if (box) box.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
-      renderLists();
-      setPlatActive(platFilter);
+  var openSheet = null;
+  function showSheet(id) {
+    openSheet = id || null;
+    Object.keys(CATS).forEach(function (k) {
+      var sec = document.getElementById(CATS[k].sec);
+      if (sec) sec.classList.toggle("on", k === openSheet);
+    });
+    document.querySelectorAll("#desk [data-sheet]").forEach(function (b) {
+      b.classList.toggle("on", b.getAttribute("data-sheet") === openSheet);
+    });
+    if (deskHint) deskHint.style.display = openSheet ? "none" : "block";
+    if (openSheet && CATS[openSheet]) {
+      var box = document.getElementById(CATS[openSheet].sec);
+      if (box) box.scrollIntoView({ behavior: "smooth", block: "start" });
     }
+  }
+  function pick(id) {
+    if (platFilter === id) {
+      platFilter = null;
+      showSheet(null);
+    } else {
+      platFilter = id;
+      showSheet(id);
+    }
+    renderLists();
+    setPlatActive(platFilter);
+  }
+  function bindPlat() {
     document.querySelectorAll(".donut [data-place]").forEach(function (el) {
       var id = el.getAttribute("data-place");
       el.onmouseenter = function () { setPlatActive(id); };
       el.onmouseleave = function () { setPlatActive(platFilter); };
-      el.onclick = function (e) { e.stopPropagation(); pick(id, true); };
+      el.onclick = function (e) { e.stopPropagation(); pick(id); };
     });
     placeGrid.querySelectorAll(".place").forEach(function (el) {
       var id = el.getAttribute("data-place");
       el.onmouseenter = function () { setPlatActive(id); };
       el.onmouseleave = function () { setPlatActive(platFilter); };
-      el.onclick = function () { pick(id, false); };
+      el.onclick = function () { pick(id); };
     });
     setPlatActive(platFilter);
     document.querySelectorAll(".donut-card").forEach(function (el) {
@@ -1285,8 +1358,11 @@
   group("#marketForm [data-who]", "data-who", function (v) { setWho(v); });
   group("#wbForm [data-who]", "data-who", function (v) { setWho(v); });
   group("#partnerWrap [data-partner]", "data-partner", function (v) { partner = v; });
-  headFuel.onclick = function () { secFuel.scrollIntoView({ behavior: "smooth", block: "start" }); };
-  headYm.onclick = function () { secYm.scrollIntoView({ behavior: "smooth", block: "start" }); };
+  headFuel.onclick = function () { pick("fuel"); };
+  headYm.onclick = function () { pick("ym"); };
+  document.querySelectorAll("#desk [data-sheet]").forEach(function (b) {
+    b.onclick = function () { pick(b.getAttribute("data-sheet")); };
+  });
   document.querySelectorAll(".tabs button").forEach(function (b) {
     b.onclick = function () {
       document.querySelectorAll(".tabs button").forEach(function (x) { x.classList.toggle("on", x === b); });
