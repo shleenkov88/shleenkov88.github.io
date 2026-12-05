@@ -289,7 +289,7 @@
       flex-shrink: 0;
       background: #111;
     }
-    .block-logo, .ozon-full, .other-full {
+    .block-logo, .ozon-full, .wb-full, .other-full {
       height: 56px;
       width: auto;
       max-width: 200px;
@@ -297,6 +297,13 @@
       object-fit: cover;
       flex-shrink: 0;
       background: #111;
+    }
+    .wb-full {
+      object-fit: contain;
+      height: 44px;
+      max-width: 260px;
+      background: transparent;
+      border-radius: 8px;
     }
     .ym-full {
       height: 40px;
@@ -330,6 +337,12 @@
       object-fit: contain;
       background: #000;
       padding: 8px 14px;
+      box-sizing: border-box;
+    }
+    .place[data-place="wb"] .place-logo {
+      object-fit: contain;
+      background: #1b4332;
+      padding: 6px 8px;
       box-sizing: border-box;
     }
     .place[data-place="fuel"] .place-logo {
@@ -468,8 +481,8 @@
       .row { font-size: 12px; padding: 7px 0; }
       .row b { font-size: 12px; }
       .grid4, .grid2, .grid3 { gap: 8px; }
-      #marketForm, #fuelForm, #form { padding-bottom: 8px; }
-      #marketForm .primary, #fuelForm .primary, #form .primary {
+      #marketForm, #wbForm, #fuelForm, #form { padding-bottom: 8px; }
+      #marketForm .primary, #wbForm .primary, #fuelForm .primary, #form .primary {
         margin-bottom: 24px;
         padding-right: 56px;
       }
@@ -537,7 +550,7 @@
 
 <section class="card" id="secCharts">
   <h2>Расходы</h2>
-  <p class="tiny" style="margin-top:4px;margin-bottom:12px">Ozon, Я.Маркет, топливо и прочее — кто сколько потратил</p>
+  <p class="tiny" style="margin-top:4px;margin-bottom:12px">Ozon, Wildberries, Я.Маркет, топливо и прочее — кто сколько потратил</p>
   <div class="donut-row">
     <div class="donut-card on" data-who="nastya">
       <div class="donut" id="donutNastya">
@@ -666,6 +679,32 @@
   </details>
 </section>
 
+<section class="card" id="secWb">
+  <div class="fuel-head">
+    <img class="wb-full" src="wb.png" alt="Wildberries">
+    <div>
+      <h2>Wildberries</h2>
+      <div class="tiny">с доли той, кто купил</div>
+    </div>
+  </div>
+  <form id="wbForm">
+    <div class="ops">
+      <button type="button" class="op on" data-who="nastya">Купила Настя</button>
+      <button type="button" class="op" data-who="natalia">Купила Наташа</button>
+    </div>
+    <div class="grid2">
+      <div><label>Сумма, ₽</label><input id="wbAmount" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" /></div>
+      <div><label>Дата</label><input id="wbDate" type="date" required /></div>
+    </div>
+    <div><label>Что купили</label><input id="wbComment" placeholder="Наушники, зарядка" /></div>
+    <button class="primary" type="submit">Записать покупку</button>
+  </form>
+  <details class="hist">
+    <summary>История</summary>
+    <ul id="wbList"></ul>
+  </details>
+</section>
+
 <section class="card" id="secOther">
   <div class="fuel-head">
     <img class="other-full" src="other.jpg" alt="Прочее">
@@ -739,7 +778,7 @@
       <p><b>Кто что пишет.</b> Покупки и заправки — обе. Приход денег, выдачу на руки, пополнение карты и депозита пишет только Наташа: кнопка «Войти».</p>
       <p><b>Как делим.</b> С прихода Насте 70%, Наташе 30%. Потом с доли каждой снимаются её покупки и заправки.</p>
       <p><b>Топливо и Я.Маркет.</b> Пополнение только кладёт деньги на карту или депозит — зарплату ещё не трогает. Списывается, когда заправились или купили, и только у той, кто потратила.</p>
-      <p><b>Ozon и Прочее.</b> Сразу с доли той, кто купила.</p>
+      <p><b>Ozon, Wildberries и Прочее.</b> Сразу с доли той, кто купила.</p>
       <p><b>Цифры в шапке.</b> Пришло — все поступления. Касса = пришло минус выданные зарплаты, покупки, топливо и Я.Маркет. Если там минус — расходов и отложенного на карту и депозит больше, чем пришло, ждите следующий приход. Топливо и Я.Маркет — сколько лежит на карте и депозите.</p>
       <p><b>История.</b> В каждом блоке открывается стрелкой. Полный список — вкладка «История». CSV — таблица в Excel. «Сброс» сначала скачивает архив, потом очищает. «Вернуть» загружает этот архив.</p>
       <p><b>Дата</b> сама ставит сегодняшний день. Если запись за вчера — дату можно сменить.</p>
@@ -758,11 +797,12 @@
   var NAMES = { nastya: "Настя", natalia: "Наташа" };
   var CATS = {
     ozon: { name: "Ozon", short: "OZ", color: "#005BFF", img: "ozon.jpg", sec: "secOzon" },
+    wb: { name: "Wildberries", short: "WB", color: "#CB11AB", img: "wb.png", sec: "secWb" },
     ym: { name: "Яндекс Маркет", short: "YM", color: "#FFCC00", img: "ym.png", sec: "secYm" },
     fuel: { name: "Топливо", short: "ГП", color: "#1177C1", img: "gazprom-neft.png", sec: "secFuel" },
     other: { name: "Прочее", short: "Пр", color: "#9B1B4A", img: "other.jpg", sec: "secOther" }
   };
-  var PLACES = { ozon: CATS.ozon, ym: CATS.ym, other: CATS.other };
+  var PLACES = { ozon: CATS.ozon, wb: CATS.wb, ym: CATS.ym, other: CATS.other };
   var PURP = { ads: "Реклама", commission: "Комиссия", goods: "Закупка", delivery: "Доставка", pack: "Упаковка", other: "Прочее" };
   var LABELS = { income: "пришло", fuel: "на карту", fuel_spend: "заправка", expense: "потратили", market: "покупка", salary: "на руки", personal: "изъятие", ym: "депозит Я.Маркет", ym_spend: "с Я.Маркета" };
   firebase.initializeApp({ apiKey: "AIzaSyCSME5fUFOS6R80-2-wEgOyAUyJx1M0a1A", authDomain: "neit-41882.firebaseapp.com", projectId: "neit-41882", storageBucket: "neit-41882.firebasestorage.app", messagingSenderId: "478613249008", appId: "1:478613249008:web:42f214670ccc00a4935b35", databaseURL: "https://neit-41882-default-rtdb.europe-west1.firebasedatabase.app/" });
@@ -772,9 +812,9 @@
   var type = "income", fuelKind = "fuel_spend", ymKind = "ym_spend", who = "nastya", whoFuel = "nastya", whoYm = "nastya", whoSpend = "nastya", place = "ozon", partner = "nastya";
   var platFilter = null;
 
-  function emptyPlace() { return { ozon: 0, ym: 0, fuel: 0, other: 0 }; }
+  function emptyPlace() { return { ozon: 0, wb: 0, ym: 0, fuel: 0, other: 0 }; }
   function normPlace(id) {
-    if (id === "ozon" || id === "ym" || id === "other") return id;
+    if (id === "ozon" || id === "wb" || id === "ym" || id === "other") return id;
     if (!id) return "";
     return "other";
   }
@@ -872,7 +912,7 @@
   function setWho(id) {
     if (id !== "nastya" && id !== "natalia") return;
     who = id;
-    document.querySelectorAll("#marketForm [data-who]").forEach(function (b) {
+    document.querySelectorAll("#marketForm [data-who], #wbForm [data-who]").forEach(function (b) {
       b.classList.toggle("on", b.getAttribute("data-who") === who);
     });
     applyWhoView();
@@ -1155,7 +1195,10 @@
       empty.textContent = q ? "Ничего не найдено по вашему запросу" : "Пока пусто";
     }
     fill(marketList, tx.filter(function (t) {
-      return t.type === "market" && normPlace(t.marketplace) !== "ym" && ownerOf(t) === who && (!platFilter || normPlace(t.marketplace) === platFilter);
+      return t.type === "market" && normPlace(t.marketplace) === "ozon" && ownerOf(t) === who && (!platFilter || normPlace(t.marketplace) === platFilter);
+    }).sort(function (a, b) { return String(b.date || "").localeCompare(String(a.date || "")); }));
+    fill(wbList, tx.filter(function (t) {
+      return t.type === "market" && normPlace(t.marketplace) === "wb" && ownerOf(t) === who && (!platFilter || normPlace(t.marketplace) === platFilter);
     }).sort(function (a, b) { return String(b.date || "").localeCompare(String(a.date || "")); }));
     fill(spendList, tx.filter(function (t) { return t.type === "expense"; }).sort(function (a, b) { return String(b.date || "").localeCompare(String(a.date || "")); }).slice(0, 8));
     fill(ymList, tx.filter(function (t) { return t.type === "ym" || t.type === "ym_spend" || (t.type === "market" && normPlace(t.marketplace) === "ym"); }).sort(function (a, b) { return String(b.date || "").localeCompare(String(a.date || "")); }).slice(0, 8));
@@ -1240,6 +1283,7 @@
   group("#ymWhoWrap [data-ymfor]", "data-ymfor", function (v) { whoYm = v; });
   group("#spendForm [data-spend]", "data-spend", function (v) { whoSpend = v; });
   group("#marketForm [data-who]", "data-who", function (v) { setWho(v); });
+  group("#wbForm [data-who]", "data-who", function (v) { setWho(v); });
   group("#partnerWrap [data-partner]", "data-partner", function (v) { partner = v; });
   headFuel.onclick = function () { secFuel.scrollIntoView({ behavior: "smooth", block: "start" }); };
   headYm.onclick = function () { secYm.scrollIntoView({ behavior: "smooth", block: "start" }); };
@@ -1304,6 +1348,26 @@
     e.preventDefault();
     saveMarket();
   };
+  function saveWb() {
+    var amount = money(wbAmount.value);
+    if (amount <= 0) { need(wbAmount); return false; }
+    var whoBtn = document.querySelector("#wbForm [data-who].on");
+    var whoNow = (whoBtn && whoBtn.getAttribute("data-who")) || who || "nastya";
+    var placeNow = "wb";
+    who = whoNow;
+    place = placeNow;
+    tx.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), date: wbDate.value, amount: amount, type: "market", partner: whoNow, marketplace: "wb", purpose: null, comment: wbComment.value.trim() });
+    wbAmount.value = ""; wbComment.value = ""; persist();
+    return true;
+  }
+  wbForm.onsubmit = function (e) {
+    e.preventDefault();
+    saveWb();
+  };
+  document.querySelector("#wbForm .primary").onclick = function (e) {
+    e.preventDefault();
+    saveWb();
+  };
   exportBtn.onclick = function () {
     var head = "Дата;Сумма;Тип;Кто;Площадка;На что;Комментарий";
     var rows = tx.map(function (t) { return [t.date, t.amount, LABELS[t.type] || t.type, NAMES[t.partner] || "", (PLACES[normPlace(t.marketplace)] || {}).name || "", PURP[t.purpose] || "", '"' + String(t.comment || "").replace(/"/g, '""') + '"'].join(";"); });
@@ -1364,7 +1428,7 @@
     var d = new Date();
     return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
   }
-  var dateIds = ["date", "fuelDate", "marketDate", "ymDate", "spendDate"];
+  var dateIds = ["date", "fuelDate", "marketDate", "ymDate", "spendDate", "wbDate"];
   var lastAutoDate = "";
   function stampToday(force) {
     var t = todayISO();
