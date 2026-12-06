@@ -770,20 +770,37 @@
   <div class="fuel-head">
     <img class="ya-full" src="ya.png?v=2" alt="Яндекс Go">
     <div>
-      <h2>Яндекс</h2>
-      <div class="tiny">два счёта · 10% еды берётся с такси</div>
+      <h2>Яндекс Go</h2>
+      <div class="tiny">счета такси и еды отдельно от депозита Маркета</div>
     </div>
   </div>
-  <div class="grid2" style="margin-top:12px">
-    <div class="mini"><div class="label">Такси</div><div class="val" id="sYaTaxi">0 ₽</div><div class="tiny">на счёте</div></div>
-    <div class="mini"><div class="label">Еда</div><div class="val" id="sYaFood">0 ₽</div><div class="tiny">на счёте</div></div>
+  <p class="label" style="margin-top:14px">Счёт такси</p>
+  <div class="grid3" style="margin-top:8px">
+    <div class="mini"><div class="label">Пополнено</div><div class="val" id="sYaTaxiIn">0 ₽</div></div>
+    <div class="mini"><div class="label">Списано</div><div class="val" id="sYaTaxiOut">0 ₽</div></div>
+    <div class="mini"><div class="label">Остаток</div><div class="val" id="sYaTaxi">0 ₽</div></div>
+  </div>
+  <p class="label" style="margin-top:14px">Счёт еды</p>
+  <div class="grid3" style="margin-top:8px">
+    <div class="mini"><div class="label">Пополнено</div><div class="val" id="sYaFoodIn">0 ₽</div></div>
+    <div class="mini"><div class="label">Списано</div><div class="val" id="sYaFoodOut">0 ₽</div></div>
+    <div class="mini"><div class="label">Остаток</div><div class="val" id="sYaFood">0 ₽</div></div>
   </div>
   <form id="yaForm">
-    <div class="ops" id="yaOps">
-      <button type="button" class="op on" data-ya="ytaxi_spend">Поездка</button>
-      <button type="button" class="op" data-ya="yfood_spend">Заказ еды</button>
-      <button type="button" class="op" data-ya="ytaxi" id="yaTaxiTopBtn">Пополнить такси</button>
-      <button type="button" class="op" data-ya="yfood" id="yaFoodTopBtn">Пополнить еду</button>
+    <div id="yaTopBox">
+      <p class="label">Пополнение</p>
+      <div class="ops">
+        <button type="button" class="op" data-ya="ytaxi" id="yaTaxiTopBtn">На счёт такси</button>
+        <button type="button" class="op" data-ya="yfood" id="yaFoodTopBtn">На счёт еды</button>
+      </div>
+    </div>
+    <p class="tiny" id="yaTopNote" style="display:none">Пополнение такси и еды пишет Наташа. На депозит Я.Маркета эти деньги не попадают.</p>
+    <div>
+      <p class="label">Списание</p>
+      <div class="ops">
+        <button type="button" class="op on" data-ya="ytaxi_spend">Поездка</button>
+        <button type="button" class="op" data-ya="yfood_spend">Заказ еды</button>
+      </div>
     </div>
     <div id="yaWhoWrap">
       <div class="ops">
@@ -797,7 +814,7 @@
     </div>
     <div><label>Комментарий</label><input id="yaComment" placeholder="Откуда и куда" /></div>
     <button class="primary" type="submit" id="yaSubmit">Записать поездку</button>
-    <p class="tiny">Поездка целиком со счёта такси и с доли. Заказ еды целиком с доли: 90% со счёта еды, 10% со счёта такси. Пополнение зарплату не трогает.</p>
+    <p class="tiny">Пополнение такси не трогает еду и не трогает Я.Маркет. Пополнение еды — только счёт еды. Поездка списывает такси целиком. Заказ еды: 90% с еды и 10% с такси, с доли снимается вся сумма.</p>
   </form>
   <details class="hist">
     <summary>История</summary>
@@ -1227,6 +1244,7 @@
       income: income, fuel: fuel, fuelSpend: fuelSpend, fuelMonth: fuelMonth, fuelSpendMonth: fuelSpendMonth,
       card: card, ymIn: ymIn, ymOut: ymOut, ymCard: ymCard,
       yaTaxiCard: yaTaxiCard, yaFoodCard: yaFoodCard,
+      yaTaxiIn: yaTaxiIn, yaTaxiOut: yaTaxiOut, yaFoodIn: yaFoodIn, yaFoodOut: yaFoodOut,
       market: market, net: net, fuelMonths: fuelMonths, nowYm: nowYm,
       personal: personal, paid: paid, shares: shares, byWho: byWho, byPlace: byPlace, byPlaceWho: byPlaceWho,
       bal: { nastya: shares.nastya - paid.nastya - personal.nastya, natalia: shares.natalia - paid.natalia - personal.natalia },
@@ -1244,13 +1262,15 @@
     ymTopupBtn.style.display = director ? "" : "none";
     yaTaxiTopBtn.style.display = director ? "" : "none";
     yaFoodTopBtn.style.display = director ? "" : "none";
+    yaTopBox.style.display = director ? "" : "none";
+    yaTopNote.style.display = director ? "none" : "block";
     if (!director) {
       fuelKind = "fuel_spend";
       ymKind = "ym_spend";
       if (yaKind === "ytaxi" || yaKind === "yfood") yaKind = "ytaxi_spend";
       document.querySelectorAll("#fuelOps [data-fuel]").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-fuel") === "fuel_spend"); });
       document.querySelectorAll("#ymOps [data-ym]").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-ym") === "ym_spend"); });
-      document.querySelectorAll("#yaOps [data-ya]").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-ya") === yaKind); });
+      document.querySelectorAll("#yaForm [data-ya]").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-ya") === yaKind); });
     }
     fuelWhoWrap.style.display = fuelKind === "fuel_spend" ? "block" : "none";
     fuelSubmit.textContent = fuelKind === "fuel" ? "Положить на карту" : "Записать заправку";
@@ -1292,8 +1312,12 @@
     sYmCard.className = "val " + (m.ymCard < 0 ? "bad" : "ok");
     sYaTaxi.textContent = rub(m.yaTaxiCard);
     sYaTaxi.className = "val " + (m.yaTaxiCard < 0 ? "bad" : "ok");
+    sYaTaxiIn.textContent = rub(m.yaTaxiIn);
+    sYaTaxiOut.textContent = rub(m.yaTaxiOut);
     sYaFood.textContent = rub(m.yaFoodCard);
     sYaFood.className = "val " + (m.yaFoodCard < 0 ? "bad" : "ok");
+    sYaFoodIn.textContent = rub(m.yaFoodIn);
+    sYaFoodOut.textContent = rub(m.yaFoodOut);
     fuelMonthLabel.textContent = monthName(m.nowYm);
     shareNastya.textContent = rub(m.shares.nastya);
     shareNatalia.textContent = rub(m.shares.natalia);
@@ -1484,7 +1508,7 @@
   });
   group("#fuelWhoWrap [data-fuelfor]", "data-fuelfor", function (v) { whoFuel = v; });
   group("#ymWhoWrap [data-ymfor]", "data-ymfor", function (v) { whoYm = v; });
-  group("#yaOps [data-ya]", "data-ya", function (v) {
+  group("#yaForm [data-ya]", "data-ya", function (v) {
     yaKind = v;
     yaWhoWrap.style.display = (v === "ytaxi" || v === "yfood") ? "none" : "block";
     yaSubmit.textContent = v === "yfood_spend" ? "Записать заказ" : (v === "ytaxi" ? "Положить на такси" : (v === "yfood" ? "Положить на еду" : "Записать поездку"));
