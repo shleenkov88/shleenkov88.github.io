@@ -269,7 +269,7 @@
     .box { border-radius: 28px; padding: 28px; width: min(400px, 100%); }
     .tabs { display: flex; gap: 8px; margin: 12px 0 16px; }
     .tabs button { padding: 10px 18px; border-radius: 999px; font-size: 14px; }
-    @media (min-width: 720px) { .grid4 { grid-template-columns: repeat(4, 1fr); } }
+    @media (min-width: 720px) { .grid4 { grid-template-columns: repeat(3, 1fr); } }
     .who { display: flex; justify-content: space-between; gap: 8px; }
     button.bad { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 45%, var(--border)); background: transparent; }
     #resetBtn { align-items: center; }
@@ -464,8 +464,18 @@
       box-sizing: border-box;
       flex-shrink: 0;
     }
+    .ya-sm {
+      height: 22px;
+      width: 36px;
+      object-fit: contain;
+      background: #FFEF05;
+      border-radius: 6px;
+      padding: 2px;
+      box-sizing: border-box;
+      flex-shrink: 0;
+    }
     .label.with-logo { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
-    #headFuel, #headYm { cursor: pointer; }
+    #headFuel, #headYm, #headYaTaxi, #headYaFood { cursor: pointer; }
     .help-body { font-size: 14px; color: var(--fg); line-height: 1.55; padding: 4px 2px 12px; }
     .help-body p { margin: 10px 0; }
     .help-body b { font-weight: 600; }
@@ -590,6 +600,8 @@
   <div class="card"><div class="label">Касса</div><div class="val" id="sCash">0 ₽</div><div class="tiny" id="sCashNote">на руках</div><div class="tiny" id="sCashRes" style="display:none;margin-top:4px"></div></div>
   <div class="card" id="headFuel"><div class="label with-logo"><img class="gpn-sm" src="gazprom-neft-mark.png" alt="">Топливо</div><div class="val" id="sCard">0 ₽</div><div class="tiny">на карте</div></div>
   <div class="card" id="headYm"><div class="label with-logo"><img class="ym-sm" src="ym-mark.png" alt="">Я.Маркет</div><div class="val" id="sYmHead">0 ₽</div><div class="tiny">на депозите</div></div>
+  <div class="card" id="headYaTaxi"><div class="label with-logo"><img class="ya-sm" src="ya.png?v=2" alt="">Такси</div><div class="val" id="sYaTaxiHead">0 ₽</div><div class="tiny">счёт Go</div></div>
+  <div class="card" id="headYaFood"><div class="label with-logo"><img class="ya-sm" src="ya.png?v=2" alt="">Еда</div><div class="val" id="sYaFoodHead">0 ₽</div><div class="tiny">счёт Go</div></div>
 </div>
 
 <div class="grid2">
@@ -909,7 +921,7 @@
       <p><b>Топливо, Я.Маркет и Яндекс.</b> Пополнение только кладёт деньги на карту, депозит или счёт — зарплату ещё не трогает. Списывается, когда заправились, купили, поехали или заказали еду, и только у той, кто потратила. У еды 10% заказа Яндекс снимает со счёта такси, остальное — со счёта еды.</p>
       <p><b>Ozon, Wildberries и Прочее.</b> Сразу с доли той, кто купила.</p>
       <p><b>Площадки.</b> Под диаграммами знаки. Открыта одна форма, повторное нажатие её прячет.</p>
-      <p><b>Цифры в шапке.</b> Пришло — все поступления. Касса = пришло минус выданные зарплаты, покупки, топливо, Я.Маркет и счета Яндекса. Если там минус — расходов и отложенного больше, чем пришло. Топливо и Я.Маркет — сколько лежит на карте и депозите. Такси и еда — в блоке Яндекс.</p>
+      <p><b>Цифры в шапке.</b> Пришло — все поступления. Касса = пришло минус выданные зарплаты, покупки, топливо, Я.Маркет и счета Яндекс Go. Если там минус — расходов и отложенного больше, чем пришло. Топливо и Я.Маркет — сколько лежит на карте и депозите. Такси и еда — остатки двух счетов Go, это не депозит Маркета.</p>
       <p><b>История.</b> В каждом блоке открывается стрелкой. Полный список — вкладка «История». CSV — таблица в Excel. «Сброс» сначала скачивает архив, потом очищает. «Вернуть» загружает этот архив.</p>
       <p><b>Дата</b> сама ставит сегодняшний день. Если запись за вчера — дату можно сменить.</p>
     </div>
@@ -1302,6 +1314,10 @@
     sCard.className = "val " + (m.card < 0 ? "bad" : "ok");
     sYmHead.textContent = rub(m.ymCard);
     sYmHead.className = "val " + (m.ymCard < 0 ? "bad" : "ok");
+    sYaTaxiHead.textContent = rub(m.yaTaxiCard);
+    sYaTaxiHead.className = "val " + (m.yaTaxiCard < 0 ? "bad" : "ok");
+    sYaFoodHead.textContent = rub(m.yaFoodCard);
+    sYaFoodHead.className = "val " + (m.yaFoodCard < 0 ? "bad" : "ok");
     sFuelIn.textContent = rub(m.fuelMonth);
     sFuelOut.textContent = rub(m.fuelSpendMonth);
     sFuelCard.textContent = rub(m.card);
@@ -1521,6 +1537,8 @@
   group("#partnerWrap [data-partner]", "data-partner", function (v) { partner = v; });
   headFuel.onclick = function () { pick("fuel"); };
   headYm.onclick = function () { pick("ym"); };
+  headYaTaxi.onclick = function () { pick("ya"); };
+  headYaFood.onclick = function () { pick("ya"); };
   document.querySelectorAll("#desk [data-sheet]").forEach(function (b) {
     b.onclick = function () { pick(b.getAttribute("data-sheet")); };
   });
