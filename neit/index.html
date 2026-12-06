@@ -483,6 +483,8 @@
       transform: rotate(-135deg);
       margin-top: 6px;
     }
+    li.more-row { border-top: 0; justify-content: flex-start; padding-top: 4px; }
+    li.more-row .chip { min-height: 36px; }
     .foot { color: var(--subtle); font-size: 12px; line-height: 1.5; margin-top: 24px; }
     .note { background: var(--elevated); border-radius: 14px; padding: 12px 14px; font-size: 13px; color: var(--muted); margin-bottom: 12px; }
     .donut-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
@@ -937,6 +939,7 @@
     }
   }
   var openSheet = null;
+  var ymHistOpen = false;
   function showSheet(id) {
     openSheet = id || null;
     Object.keys(CATS).forEach(function (k) {
@@ -1274,7 +1277,14 @@
       return t.type === "market" && normPlace(t.marketplace) === "wb" && ownerOf(t) === who && (!platFilter || normPlace(t.marketplace) === platFilter);
     }).sort(function (a, b) { return String(b.date || "").localeCompare(String(a.date || "")); }));
     fill(spendList, tx.filter(function (t) { return t.type === "expense"; }).sort(function (a, b) { return String(b.date || "").localeCompare(String(a.date || "")); }).slice(0, 8));
-    fill(ymList, tx.filter(function (t) { return t.type === "ym" || t.type === "ym_spend" || (t.type === "market" && normPlace(t.marketplace) === "ym"); }).sort(function (a, b) { return String(b.date || "").localeCompare(String(a.date || "")); }).slice(0, 8));
+    var ymRows = tx.filter(function (t) { return t.type === "ym" || t.type === "ym_spend" || (t.type === "market" && normPlace(t.marketplace) === "ym"); }).sort(function (a, b) { return String(b.date || "").localeCompare(String(a.date || "")); });
+    var ymShown = ymHistOpen ? ymRows : ymRows.slice(0, 8);
+    ymList.innerHTML = ymShown.map(rowHtml).join("");
+    if (ymRows.length > 8) {
+      ymList.insertAdjacentHTML("beforeend", '<li class="more-row"><button type="button" class="chip" id="ymMore">' + (ymHistOpen ? "Свернуть" : ("Показать ещё " + (ymRows.length - 8))) + "</button></li>");
+      document.getElementById("ymMore").onclick = function () { ymHistOpen = !ymHistOpen; renderLists(); };
+    }
+    bindDel(ymList);
     var now = thisYm();
     var fuelNow = tx.filter(function (t) {
       return (t.type === "fuel" || t.type === "fuel_spend") && ymOf(t.date) === now;
