@@ -337,8 +337,8 @@
     }
     .desk button[data-sheet="fuel"] img { background: #fff; border-radius: 4px; }
     .desk button[data-sheet="ym"] img,
-    .desk button[data-sheet="wb"] img,
-    .desk button[data-sheet="ya"] img { background: #000; border-radius: 4px; }
+    .desk button[data-sheet="wb"] img { background: #000; border-radius: 4px; }
+    .desk button[data-sheet="ya"] img { background: #FFEF05; border-radius: 4px; }
     .desk button span {
       font-size: 10px;
       line-height: 1;
@@ -360,6 +360,15 @@
       padding: 4px 8px;
       box-sizing: content-box;
     }
+    .ya-full {
+      height: 40px;
+      width: auto;
+      max-width: 210px;
+      background: #FFEF05;
+      border-radius: 10px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
     .place {
       display: flex;
       flex-direction: column;
@@ -379,11 +388,16 @@
       border-radius: 10px;
       background: #111;
     }
-    .place[data-place="ym"] .place-logo,
-    .place[data-place="ya"] .place-logo {
+    .place[data-place="ym"] .place-logo {
       object-fit: contain;
       background: #000;
       padding: 8px 14px;
+      box-sizing: border-box;
+    }
+    .place[data-place="ya"] .place-logo {
+      object-fit: contain;
+      background: #FFEF05;
+      padding: 6px 10px;
       box-sizing: border-box;
     }
     .place[data-place="wb"] .place-logo {
@@ -669,7 +683,7 @@
 <div class="desk" id="desk">
   <button type="button" data-sheet="fuel"><img src="gazprom-neft.png" alt=""><span>Топливо</span></button>
   <button type="button" data-sheet="ym"><img src="ym.png" alt=""><span>Маркет</span></button>
-  <button type="button" data-sheet="ya"><img src="ya.png" alt=""><span>Яндекс</span></button>
+  <button type="button" data-sheet="ya"><img src="ya.png?v=2" alt=""><span>Яндекс</span></button>
   <button type="button" data-sheet="ozon"><img src="ozon.jpg" alt=""><span>Ozon</span></button>
   <button type="button" data-sheet="wb"><img src="wb.png" alt=""><span>WB</span></button>
   <button type="button" data-sheet="other"><img src="other.jpg" alt=""><span>Прочее</span></button>
@@ -754,7 +768,7 @@
 
 <section class="card sheet" id="secYa">
   <div class="fuel-head">
-    <img class="ym-full" src="ya.png" alt="Яндекс">
+    <img class="ya-full" src="ya.png?v=2" alt="Яндекс Go">
     <div>
       <h2>Яндекс</h2>
       <div class="tiny">два счёта · 10% еды берётся с такси</div>
@@ -898,7 +912,7 @@
     ozon: { name: "Ozon", short: "OZ", color: "#005BFF", img: "ozon.jpg", sec: "secOzon" },
     wb: { name: "Wildberries", short: "WB", color: "#CB11AB", img: "wb.png", sec: "secWb" },
     ym: { name: "Яндекс Маркет", short: "YM", color: "#FFCC00", img: "ym.png", sec: "secYm" },
-    ya: { name: "Яндекс", short: "Я", color: "#FC3F1D", img: "ya.png", sec: "secYa" },
+    ya: { name: "Яндекс", short: "Я", color: "#FC3F1D", img: "ya.png?v=2", sec: "secYa" },
     fuel: { name: "Топливо", short: "ГП", color: "#1177C1", img: "gazprom-neft.png", sec: "secFuel" },
     other: { name: "Прочее", short: "Пр", color: "#9B1B4A", img: "other.jpg", sec: "secOther" }
   };
