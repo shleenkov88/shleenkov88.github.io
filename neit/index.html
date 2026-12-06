@@ -337,7 +337,8 @@
     }
     .desk button[data-sheet="fuel"] img { background: #fff; border-radius: 4px; }
     .desk button[data-sheet="ym"] img,
-    .desk button[data-sheet="wb"] img { background: #000; border-radius: 4px; }
+    .desk button[data-sheet="wb"] img,
+    .desk button[data-sheet="ya"] img { background: #000; border-radius: 4px; }
     .desk button span {
       font-size: 10px;
       line-height: 1;
@@ -378,7 +379,8 @@
       border-radius: 10px;
       background: #111;
     }
-    .place[data-place="ym"] .place-logo {
+    .place[data-place="ym"] .place-logo,
+    .place[data-place="ya"] .place-logo {
       object-fit: contain;
       background: #000;
       padding: 8px 14px;
@@ -637,7 +639,7 @@
 
 <section class="card" id="secCharts">
   <h2>Расходы</h2>
-  <p class="tiny" style="margin-top:4px;margin-bottom:12px">Ozon, Wildberries, Я.Маркет, топливо и прочее — кто сколько потратил</p>
+  <p class="tiny" style="margin-top:4px;margin-bottom:12px">Ozon, Wildberries, Я.Маркет, Яндекс, топливо и прочее — кто сколько потратил</p>
   <div class="donut-row">
     <div class="donut-card on" data-who="nastya">
       <div class="donut" id="donutNastya">
@@ -667,6 +669,7 @@
 <div class="desk" id="desk">
   <button type="button" data-sheet="fuel"><img src="gazprom-neft.png" alt=""><span>Топливо</span></button>
   <button type="button" data-sheet="ym"><img src="ym.png" alt=""><span>Маркет</span></button>
+  <button type="button" data-sheet="ya"><img src="ya.png" alt=""><span>Яндекс</span></button>
   <button type="button" data-sheet="ozon"><img src="ozon.jpg" alt=""><span>Ozon</span></button>
   <button type="button" data-sheet="wb"><img src="wb.png" alt=""><span>WB</span></button>
   <button type="button" data-sheet="other"><img src="other.jpg" alt=""><span>Прочее</span></button>
@@ -746,6 +749,45 @@
   <details class="hist">
     <summary>История</summary>
     <ul id="ymList"></ul>
+  </details>
+</section>
+
+<section class="card sheet" id="secYa">
+  <div class="fuel-head">
+    <img class="ym-full" src="ya.png" alt="Яндекс">
+    <div>
+      <h2>Яндекс</h2>
+      <div class="tiny">два счёта · 10% еды берётся с такси</div>
+    </div>
+  </div>
+  <div class="grid2" style="margin-top:12px">
+    <div class="mini"><div class="label">Такси</div><div class="val" id="sYaTaxi">0 ₽</div><div class="tiny">на счёте</div></div>
+    <div class="mini"><div class="label">Еда</div><div class="val" id="sYaFood">0 ₽</div><div class="tiny">на счёте</div></div>
+  </div>
+  <form id="yaForm">
+    <div class="ops" id="yaOps">
+      <button type="button" class="op on" data-ya="ytaxi_spend">Поездка</button>
+      <button type="button" class="op" data-ya="yfood_spend">Заказ еды</button>
+      <button type="button" class="op" data-ya="ytaxi" id="yaTaxiTopBtn">Пополнить такси</button>
+      <button type="button" class="op" data-ya="yfood" id="yaFoodTopBtn">Пополнить еду</button>
+    </div>
+    <div id="yaWhoWrap">
+      <div class="ops">
+        <button type="button" class="op on" data-yafor="nastya">Настя</button>
+        <button type="button" class="op" data-yafor="natalia">Наташа</button>
+      </div>
+    </div>
+    <div class="grid2">
+      <div><label>Сумма, ₽</label><input id="yaAmount" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" /></div>
+      <div><label>Дата</label><input id="yaDate" type="date" required /></div>
+    </div>
+    <div><label>Комментарий</label><input id="yaComment" placeholder="Откуда и куда" /></div>
+    <button class="primary" type="submit" id="yaSubmit">Записать поездку</button>
+    <p class="tiny">Поездка целиком со счёта такси и с доли. Заказ еды целиком с доли: 90% со счёта еды, 10% со счёта такси. Пополнение зарплату не трогает.</p>
+  </form>
+  <details class="hist">
+    <summary>История</summary>
+    <ul id="yaList"></ul>
   </details>
 </section>
 
@@ -833,10 +875,10 @@
     <div class="help-body">
       <p><b>Кто что пишет.</b> Покупки и заправки — обе. Приход денег, выдачу на руки, пополнение карты и депозита пишет только Наташа: кнопка «Войти».</p>
       <p><b>Как делим.</b> С прихода Насте 70%, Наташе 30%. Потом с доли каждой снимаются её покупки и заправки.</p>
-      <p><b>Топливо и Я.Маркет.</b> Пополнение только кладёт деньги на карту или депозит — зарплату ещё не трогает. Списывается, когда заправились или купили, и только у той, кто потратила.</p>
+      <p><b>Топливо, Я.Маркет и Яндекс.</b> Пополнение только кладёт деньги на карту, депозит или счёт — зарплату ещё не трогает. Списывается, когда заправились, купили, поехали или заказали еду, и только у той, кто потратила. У еды 10% заказа Яндекс снимает со счёта такси, остальное — со счёта еды.</p>
       <p><b>Ozon, Wildberries и Прочее.</b> Сразу с доли той, кто купила.</p>
-      <p><b>Площадки.</b> Под диаграммами пять знаков. Открыта одна форма, повторное нажатие её прячет.</p>
-      <p><b>Цифры в шапке.</b> Пришло — все поступления. Касса = пришло минус выданные зарплаты, покупки, топливо и Я.Маркет. Если там минус — расходов и отложенного на карту и депозит больше, чем пришло, ждите следующий приход. Топливо и Я.Маркет — сколько лежит на карте и депозите.</p>
+      <p><b>Площадки.</b> Под диаграммами знаки. Открыта одна форма, повторное нажатие её прячет.</p>
+      <p><b>Цифры в шапке.</b> Пришло — все поступления. Касса = пришло минус выданные зарплаты, покупки, топливо, Я.Маркет и счета Яндекса. Если там минус — расходов и отложенного больше, чем пришло. Топливо и Я.Маркет — сколько лежит на карте и депозите. Такси и еда — в блоке Яндекс.</p>
       <p><b>История.</b> В каждом блоке открывается стрелкой. Полный список — вкладка «История». CSV — таблица в Excel. «Сброс» сначала скачивает архив, потом очищает. «Вернуть» загружает этот архив.</p>
       <p><b>Дата</b> сама ставит сегодняшний день. Если запись за вчера — дату можно сменить.</p>
     </div>
@@ -856,20 +898,21 @@
     ozon: { name: "Ozon", short: "OZ", color: "#005BFF", img: "ozon.jpg", sec: "secOzon" },
     wb: { name: "Wildberries", short: "WB", color: "#CB11AB", img: "wb.png", sec: "secWb" },
     ym: { name: "Яндекс Маркет", short: "YM", color: "#FFCC00", img: "ym.png", sec: "secYm" },
+    ya: { name: "Яндекс", short: "Я", color: "#FC3F1D", img: "ya.png", sec: "secYa" },
     fuel: { name: "Топливо", short: "ГП", color: "#1177C1", img: "gazprom-neft.png", sec: "secFuel" },
     other: { name: "Прочее", short: "Пр", color: "#9B1B4A", img: "other.jpg", sec: "secOther" }
   };
   var PLACES = { ozon: CATS.ozon, wb: CATS.wb, ym: CATS.ym, other: CATS.other };
   var PURP = { ads: "Реклама", commission: "Комиссия", goods: "Закупка", delivery: "Доставка", pack: "Упаковка", other: "Прочее" };
-  var LABELS = { income: "пришло", fuel: "на карту", fuel_spend: "заправка", expense: "потратили", market: "покупка", salary: "на руки", personal: "изъятие", ym: "депозит Я.Маркет", ym_spend: "с Я.Маркета" };
+  var LABELS = { income: "пришло", fuel: "на карту", fuel_spend: "заправка", expense: "потратили", market: "покупка", salary: "на руки", personal: "изъятие", ym: "депозит Я.Маркет", ym_spend: "с Я.Маркета", ytaxi: "на счёт такси", yfood: "на счёт еды", ytaxi_spend: "такси", yfood_spend: "еда" };
   firebase.initializeApp({ apiKey: "AIzaSyCSME5fUFOS6R80-2-wEgOyAUyJx1M0a1A", authDomain: "neit-41882.firebaseapp.com", projectId: "neit-41882", storageBucket: "neit-41882.firebasestorage.app", messagingSenderId: "478613249008", appId: "1:478613249008:web:42f214670ccc00a4935b35", databaseURL: "https://neit-41882-default-rtdb.europe-west1.firebasedatabase.app/" });
   var ref = firebase.database().ref("transactions");
   var tx = [];
   var director = false;
-  var type = "income", fuelKind = "fuel_spend", ymKind = "ym_spend", who = "nastya", whoFuel = "nastya", whoYm = "nastya", whoSpend = "nastya", place = "ozon", partner = "nastya";
+  var type = "income", fuelKind = "fuel_spend", ymKind = "ym_spend", yaKind = "ytaxi_spend", who = "nastya", whoFuel = "nastya", whoYm = "nastya", whoYa = "nastya", whoSpend = "nastya", place = "ozon", partner = "nastya";
   var platFilter = null;
 
-  function emptyPlace() { return { ozon: 0, wb: 0, ym: 0, fuel: 0, other: 0 }; }
+  function emptyPlace() { return { ozon: 0, wb: 0, ym: 0, ya: 0, fuel: 0, other: 0 }; }
   function normPlace(id) {
     if (id === "ozon" || id === "wb" || id === "ym" || id === "other") return id;
     if (!id) return "";
@@ -940,6 +983,7 @@
   }
   var openSheet = null;
   var ymHistOpen = false;
+  var yaHistOpen = false;
   function showSheet(id) {
     openSheet = id || null;
     Object.keys(CATS).forEach(function (k) {
@@ -1014,6 +1058,17 @@
     var v = parseFloat(s);
     return Math.round(v > 0 ? v : 0);
   }
+  function splitOf(t) {
+    var a = money(t.amount);
+    if (t.type === "ytaxi" || t.type === "ytaxi_spend") return { taxi: a, food: 0 };
+    if (t.type === "yfood") return { taxi: 0, food: a };
+    if (t.type === "yfood_spend") {
+      var taxi = t.taxiCut == null ? Math.round(a * 0.1) : money(t.taxiCut);
+      var food = t.foodCut == null ? a - taxi : money(t.foodCut);
+      return { taxi: taxi, food: food };
+    }
+    return { taxi: 0, food: 0 };
+  }
   function need(el) {
     el.classList.add("need");
     try { el.focus(); } catch (e) {}
@@ -1040,6 +1095,14 @@
     return null;
   }
   function title(t) {
+    if (t.type === "yfood_spend") {
+      var sp = splitOf(t);
+      var bits = ["еда"];
+      var ow = ownerOf(t);
+      if (ow) bits.push(NAMES[ow]);
+      bits.push(sp.food + " еда + " + sp.taxi + " такси");
+      return bits.join(" · ");
+    }
     var bits = [LABELS[t.type] || t.type];
     var ow = ownerOf(t);
     if (ow) bits.push(NAMES[ow]);
@@ -1054,7 +1117,7 @@
   }
   function metrics() {
     var income = 0, fuel = 0, fuelSpend = 0, fuelMonth = 0, fuelSpendMonth = 0, commonExpense = 0, market = 0;
-    var ymIn = 0, ymOut = 0;
+    var ymIn = 0, ymOut = 0, yaTaxiIn = 0, yaTaxiOut = 0, yaFoodIn = 0, yaFoodOut = 0;
     var paid = { nastya: 0, natalia: 0 };
     var personal = { nastya: 0, natalia: 0 };
     var byWho = { nastya: 0, natalia: 0 };
@@ -1097,6 +1160,21 @@
           byPlaceWho[yw].ym += a;
         }
         byPlace.ym += a;
+      } else if (t.type === "ytaxi") {
+        yaTaxiIn += a;
+      } else if (t.type === "yfood") {
+        yaFoodIn += a;
+      } else if (t.type === "ytaxi_spend" || t.type === "yfood_spend") {
+        var sp = splitOf(t);
+        yaTaxiOut += sp.taxi;
+        yaFoodOut += sp.food;
+        var yaw = ownerOf(t);
+        if (yaw) {
+          personal[yaw] += a;
+          byWho[yaw] += a;
+          byPlaceWho[yaw].ya += a;
+        } else commonExpense += a;
+        byPlace.ya += a;
       } else if (t.type === "expense") {
         var ew = ownerOf(t);
         if (ew) {
@@ -1129,13 +1207,16 @@
     fuelMonths.reverse();
     var card = fuel - fuelSpend;
     var ymCard = ymIn - ymOut;
+    var yaTaxiCard = yaTaxiIn - yaTaxiOut;
+    var yaFoodCard = yaFoodIn - yaFoodOut;
     return {
       income: income, fuel: fuel, fuelSpend: fuelSpend, fuelMonth: fuelMonth, fuelSpendMonth: fuelSpendMonth,
       card: card, ymIn: ymIn, ymOut: ymOut, ymCard: ymCard,
+      yaTaxiCard: yaTaxiCard, yaFoodCard: yaFoodCard,
       market: market, net: net, fuelMonths: fuelMonths, nowYm: nowYm,
       personal: personal, paid: paid, shares: shares, byWho: byWho, byPlace: byPlace, byPlaceWho: byPlaceWho,
       bal: { nastya: shares.nastya - paid.nastya - personal.nastya, natalia: shares.natalia - paid.natalia - personal.natalia },
-      cash: net - paid.nastya - paid.natalia - personal.nastya - personal.natalia - ymCard - card
+      cash: net - paid.nastya - paid.natalia - personal.nastya - personal.natalia - ymCard - card - yaTaxiCard - yaFoodCard
     };
   }
 
@@ -1147,16 +1228,22 @@
     restoreBtn.style.display = director ? "inline-flex" : "none";
     fuelTopupBtn.style.display = director ? "" : "none";
     ymTopupBtn.style.display = director ? "" : "none";
+    yaTaxiTopBtn.style.display = director ? "" : "none";
+    yaFoodTopBtn.style.display = director ? "" : "none";
     if (!director) {
       fuelKind = "fuel_spend";
       ymKind = "ym_spend";
+      if (yaKind === "ytaxi" || yaKind === "yfood") yaKind = "ytaxi_spend";
       document.querySelectorAll("#fuelOps [data-fuel]").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-fuel") === "fuel_spend"); });
       document.querySelectorAll("#ymOps [data-ym]").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-ym") === "ym_spend"); });
+      document.querySelectorAll("#yaOps [data-ya]").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-ya") === yaKind); });
     }
     fuelWhoWrap.style.display = fuelKind === "fuel_spend" ? "block" : "none";
     fuelSubmit.textContent = fuelKind === "fuel" ? "Положить на карту" : "Записать заправку";
     ymWhoWrap.style.display = ymKind === "ym_spend" ? "block" : "none";
     ymSubmit.textContent = ymKind === "ym" ? "Пополнить депозит" : "Записать покупку";
+    yaWhoWrap.style.display = (yaKind === "ytaxi" || yaKind === "yfood") ? "none" : "block";
+    yaSubmit.textContent = yaKind === "yfood_spend" ? "Записать заказ" : (yaKind === "ytaxi" ? "Положить на такси" : (yaKind === "yfood" ? "Положить на еду" : "Записать поездку"));
     form.style.display = director ? "grid" : "none";
     workGuest.style.display = director ? "none" : "block";
     panelWork.style.display = document.querySelector('.tabs button.on').getAttribute("data-tab") === "work" && director ? "block" : "none";
@@ -1169,9 +1256,14 @@
     sCash.textContent = rub(m.cash);
     sCash.className = "val " + (m.cash < 0 ? "bad" : "");
     sCashNote.textContent = m.cash < 0 ? "минус: расходов и резервов больше, чем пришло" : "на руках";
-    var reserve = m.card + m.ymCard;
+    var reserve = m.card + m.ymCard + m.yaTaxiCard + m.yaFoodCard;
+    var held = [];
+    if (m.card) held.push("топливо " + rub(m.card));
+    if (m.ymCard) held.push("Я.Маркет " + rub(m.ymCard));
+    if (m.yaTaxiCard) held.push("такси " + rub(m.yaTaxiCard));
+    if (m.yaFoodCard) held.push("еда " + rub(m.yaFoodCard));
     sCashRes.style.display = reserve > 0 ? "block" : "none";
-    sCashRes.textContent = "На карте и депозите: " + rub(reserve) + " — уже вычтено из кассы, но ещё не потрачено";
+    sCashRes.textContent = "Отложено " + rub(reserve) + (held.length ? " · " + held.join(" · ") : "") + " — уже вычтено из кассы";
     sCard.textContent = rub(m.card);
     sCard.className = "val " + (m.card < 0 ? "bad" : "ok");
     sYmHead.textContent = rub(m.ymCard);
@@ -1184,6 +1276,10 @@
     sYmOut.textContent = rub(m.ymOut);
     sYmCard.textContent = rub(m.ymCard);
     sYmCard.className = "val " + (m.ymCard < 0 ? "bad" : "ok");
+    sYaTaxi.textContent = rub(m.yaTaxiCard);
+    sYaTaxi.className = "val " + (m.yaTaxiCard < 0 ? "bad" : "ok");
+    sYaFood.textContent = rub(m.yaFoodCard);
+    sYaFood.className = "val " + (m.yaFoodCard < 0 ? "bad" : "ok");
     fuelMonthLabel.textContent = monthName(m.nowYm);
     shareNastya.textContent = rub(m.shares.nastya);
     shareNatalia.textContent = rub(m.shares.natalia);
@@ -1206,7 +1302,7 @@
   }
 
   function rowHtml(t) {
-    var sign = (t.type === "income" || t.type === "fuel" || t.type === "ym") ? "+" : "−";
+    var sign = (t.type === "income" || t.type === "fuel" || t.type === "ym" || t.type === "ytaxi" || t.type === "yfood") ? "+" : "−";
     var del = director ? '<button class="del" type="button" data-del="' + esc(t.id) + '">Удалить</button>' : "";
     return '<li><div><div>' + sign + rub(t.amount) + '</div><div class="tiny">' + esc(t.date) + " · " + esc(title(t)) + "</div>" + (t.comment ? '<div class="tiny">' + esc(t.comment) + "</div>" : "") + "</div>" + del + "</li>";
   }
@@ -1285,6 +1381,16 @@
       document.getElementById("ymMore").onclick = function () { ymHistOpen = !ymHistOpen; renderLists(); };
     }
     bindDel(ymList);
+    var yaRows = tx.filter(function (t) {
+      return t.type === "ytaxi" || t.type === "yfood" || t.type === "ytaxi_spend" || t.type === "yfood_spend";
+    }).sort(function (a, b) { return String(b.date || "").localeCompare(String(a.date || "")); });
+    var yaShown = yaHistOpen ? yaRows : yaRows.slice(0, 8);
+    yaList.innerHTML = yaShown.map(rowHtml).join("");
+    if (yaRows.length > 8) {
+      yaList.insertAdjacentHTML("beforeend", '<li class="more-row"><button type="button" class="chip" id="yaMore">' + (yaHistOpen ? "Свернуть" : ("Показать ещё " + (yaRows.length - 8))) + "</button></li>");
+      document.getElementById("yaMore").onclick = function () { yaHistOpen = !yaHistOpen; renderLists(); };
+    }
+    bindDel(yaList);
     var now = thisYm();
     var fuelNow = tx.filter(function (t) {
       return (t.type === "fuel" || t.type === "fuel_spend") && ymOf(t.date) === now;
@@ -1364,6 +1470,13 @@
   });
   group("#fuelWhoWrap [data-fuelfor]", "data-fuelfor", function (v) { whoFuel = v; });
   group("#ymWhoWrap [data-ymfor]", "data-ymfor", function (v) { whoYm = v; });
+  group("#yaOps [data-ya]", "data-ya", function (v) {
+    yaKind = v;
+    yaWhoWrap.style.display = (v === "ytaxi" || v === "yfood") ? "none" : "block";
+    yaSubmit.textContent = v === "yfood_spend" ? "Записать заказ" : (v === "ytaxi" ? "Положить на такси" : (v === "yfood" ? "Положить на еду" : "Записать поездку"));
+    yaComment.placeholder = v === "yfood_spend" ? "Что заказали" : (v === "ytaxi_spend" ? "Откуда и куда" : "Пополнение");
+  });
+  group("#yaWhoWrap [data-yafor]", "data-yafor", function (v) { whoYa = v; });
   group("#spendForm [data-spend]", "data-spend", function (v) { whoSpend = v; });
   group("#marketForm [data-who]", "data-who", function (v) { setWho(v); });
   group("#wbForm [data-who]", "data-who", function (v) { setWho(v); });
@@ -1406,6 +1519,19 @@
     if (amount <= 0) { need(ymAmount); return; }
     tx.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), date: ymDate.value, amount: amount, type: ymKind, comment: ymComment.value.trim(), partner: ymKind === "ym" ? "natalia" : whoYm, marketplace: "ym", purpose: null });
     ymAmount.value = ""; ymComment.value = ""; persist();
+  };
+  yaForm.onsubmit = function (e) {
+    e.preventDefault();
+    if ((yaKind === "ytaxi" || yaKind === "yfood") && !director) return;
+    var amount = money(yaAmount.value);
+    if (amount <= 0) { need(yaAmount); return; }
+    var rec = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), date: yaDate.value, amount: amount, type: yaKind, comment: yaComment.value.trim(), partner: (yaKind === "ytaxi" || yaKind === "yfood") ? "natalia" : whoYa, marketplace: null, purpose: null };
+    if (yaKind === "yfood_spend") {
+      rec.taxiCut = Math.round(amount * 0.1);
+      rec.foodCut = amount - rec.taxiCut;
+    }
+    tx.push(rec);
+    yaAmount.value = ""; yaComment.value = ""; persist();
   };
   spendForm.onsubmit = function (e) {
     e.preventDefault();
@@ -1514,7 +1640,7 @@
     var d = new Date();
     return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
   }
-  var dateIds = ["date", "fuelDate", "marketDate", "ymDate", "spendDate", "wbDate"];
+  var dateIds = ["date", "fuelDate", "marketDate", "ymDate", "spendDate", "wbDate", "yaDate"];
   var lastAutoDate = "";
   function stampToday(force) {
     var t = todayISO();
