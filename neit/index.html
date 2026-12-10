@@ -816,12 +816,13 @@
       </div>
     </div>
     <div class="grid2">
-      <div><label>Сумма, ₽</label><input id="yaAmount" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" /></div>
+      <div><label id="yaAmountLabel">Цена в приложении, ₽</label><input id="yaAmount" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" /></div>
       <div><label>Дата</label><input id="yaDate" type="date" required /></div>
     </div>
     <div><label>Комментарий</label><input id="yaComment" placeholder="Откуда и куда" /></div>
+    <p class="tiny" id="yaPreview"></p>
     <button class="primary" type="submit" id="yaSubmit">Записать поездку</button>
-    <p class="tiny">Пополнение такси не трогает еду и не трогает старый общий счёт. Пополнение еды — только счёт еды. Поездка списывает такси целиком. Заказ еды: 90% с еды и 10% с такси, с доли снимается вся сумма.</p>
+    <p class="tiny">В поле — цена из приложения, без НДС. Поездка: к цене добавляется НДС 22%, всё списывается с такси и с доли. Еда: заказ целиком со счёта еды, а с такси комиссия 10% и НДС 22% на неё. С доли снимается сумма обоих счетов.</p>
   </form>
   <details class="hist">
     <summary>История</summary>
@@ -913,8 +914,8 @@
     <div class="help-body">
       <p><b>Что случилось с «Яндекс Маркетом».</b> Это был не магазин. Раньше туда писали и еду, и такси с одного общего счёта. Теперь он называется «Яндекс, как раньше». Старые записи и остаток на нём. Новые поездки и заказы туда больше не пишем.</p>
       <p><b>Куда писать сейчас.</b> В шапке две карточки: «Такси» и «Еда». Это Яндекс Go. Нажала карточку — открылась форма. Нажала ещё раз — спряталась.</p>
-      <p><b>Поездка.</b> Выбери «Поездка» и кто ехал. Вся сумма списывается со счёта такси и с доли той, кто ехала.</p>
-      <p><b>Заказ еды.</b> Выбери «Заказ еды» и кто заказывал. С доли снимается вся сумма заказа. Со счетов Яндекса она делится: 90% с еды и 10% с такси. Пример: заказ 1 000 ₽ — с доли 1 000 ₽, с еды 900 ₽, с такси 100 ₽.</p>
+      <p><b>Поездка.</b> Выбери «Поездка» и кто ехал. Пиши цену из приложения, без НДС. Сайт сам добавит 22%. Пример: в приложении 514 ₽, со счёта такси и с доли спишется 627 ₽.</p>
+      <p><b>Заказ еды.</b> Выбери «Заказ еды» и кто заказывал. Пиши стоимость заказа. Она целиком уходит со счёта еды. Сверх неё с такси списывается комиссия 10% и НДС 22% на эту комиссию. Пример: заказ 1 000 ₽ — еда 1 000 ₽, такси 122 ₽, с доли 1 122 ₽.</p>
       <p><b>Кто пополняет.</b> Счета пополняет только Наташа, после кнопки «Войти». Пополнение долю не уменьшает. Доля уменьшается, когда записали поездку, заказ, покупку или заправку.</p>
       <p><b>Ozon, Wildberries, прочее и топливо.</b> Покупка сразу с доли той, кто купила. Заправка — с топливной карты и с доли той, кто заправилась.</p>
       <p><b>Как делим.</b> С пришедших денег Насте 70%, Наташе 30%. Из доли вычитаются её траты и то, что уже выдали на руки. Зелёный «Остаток» — сколько ещё не потрачено и не выдано.</p>
@@ -1096,9 +1097,22 @@
     var v = parseFloat(s);
     return Math.round(v > 0 ? v : 0);
   }
+  function yaQuote(kind, base) {
+    if (kind === "ytaxi_spend") {
+      var total = Math.round(base * 1.22);
+      return { base: base, total: total, food: 0, taxi: total, fee: 0, vat: total - base };
+    }
+    if (kind === "yfood_spend") {
+      var fee = Math.round(base * 0.1);
+      var vat = Math.round(fee * 0.22);
+      return { base: base, total: base + fee + vat, food: base, taxi: fee + vat, fee: fee, vat: vat };
+    }
+    return null;
+  }
   function splitOf(t) {
     var a = money(t.amount);
-    if (t.type === "ytaxi" || t.type === "ytaxi_spend") return { taxi: a, food: 0 };
+    if (t.type === "ytaxi" ) return { taxi: a, food: 0 };
+    if (t.type === "ytaxi_spend") return { taxi: t.taxiCut == null ? a : money(t.taxiCut), food: 0 };
     if (t.type === "yfood") return { taxi: 0, food: a };
     if (t.type === "yfood_spend") {
       var taxi = t.taxiCut == null ? Math.round(a * 0.1) : money(t.taxiCut);
@@ -1138,8 +1152,15 @@
       var bits = ["еда"];
       var ow = ownerOf(t);
       if (ow) bits.push(NAMES[ow]);
-      bits.push(sp.food + " еда + " + sp.taxi + " такси");
+      bits.push(sp.food + " со счёта еды, " + sp.taxi + " с такси");
       return bits.join(" · ");
+    }
+    if (t.type === "ytaxi_spend" && t.base) {
+      var tb = ["такси"];
+      var tow = ownerOf(t);
+      if (tow) tb.push(NAMES[tow]);
+      tb.push("тариф " + t.base + " + НДС 22%");
+      return tb.join(" · ");
     }
     var bits = [LABELS[t.type] || t.type];
     var ow = ownerOf(t);
@@ -1519,12 +1540,35 @@
   });
   group("#fuelWhoWrap [data-fuelfor]", "data-fuelfor", function (v) { whoFuel = v; });
   group("#ymWhoWrap [data-ymfor]", "data-ymfor", function (v) { whoYm = v; });
+  function paintYaPreview() {
+    var base = money(yaAmount.value);
+    var q = yaQuote(yaKind, base);
+    if (yaKind === "ytaxi" || yaKind === "yfood") {
+      yaAmountLabel.textContent = "Сумма, ₽";
+      yaPreview.textContent = base > 0 ? (rub(base) + " ляжет на счёт. Долю это не уменьшит.") : "Пополнение только кладёт деньги на выбранный счёт.";
+      return;
+    }
+    if (yaKind === "yfood_spend") {
+      yaAmountLabel.textContent = "Стоимость заказа, ₽";
+      yaPreview.textContent = q && base > 0
+        ? ("Еда −" + rub(q.food) + ". Такси −" + rub(q.taxi) + " (комиссия " + q.fee + " и НДС " + q.vat + "). С доли −" + rub(q.total) + ".")
+        : "Пишите стоимость заказа. Еда спишется целиком, с такси уйдёт комиссия 10% и НДС на неё.";
+      return;
+    }
+    yaAmountLabel.textContent = "Цена в приложении, ₽";
+    yaPreview.textContent = q && base > 0
+      ? (rub(base) + " в приложении. Со счёта такси и с доли спишется " + rub(q.total) + " — цена плюс НДС 22%.")
+      : "Пишите цену из приложения. Сайт добавит НДС 22%.";
+  }
   group("#yaForm [data-ya]", "data-ya", function (v) {
     yaKind = v;
     yaWhoWrap.style.display = (v === "ytaxi" || v === "yfood") ? "none" : "block";
     yaSubmit.textContent = v === "yfood_spend" ? "Записать заказ" : (v === "ytaxi" ? "Положить на такси" : (v === "yfood" ? "Положить на еду" : "Записать поездку"));
     yaComment.placeholder = v === "yfood_spend" ? "Что заказали" : (v === "ytaxi_spend" ? "Откуда и куда" : "Пополнение");
+    paintYaPreview();
   });
+  yaAmount.oninput = paintYaPreview;
+  paintYaPreview();
   group("#yaWhoWrap [data-yafor]", "data-yafor", function (v) { whoYa = v; });
   group("#spendForm [data-spend]", "data-spend", function (v) { whoSpend = v; });
   group("#marketForm [data-who]", "data-who", function (v) { setWho(v); });
@@ -1574,15 +1618,20 @@
   yaForm.onsubmit = function (e) {
     e.preventDefault();
     if ((yaKind === "ytaxi" || yaKind === "yfood") && !director) return;
-    var amount = money(yaAmount.value);
-    if (amount <= 0) { need(yaAmount); return; }
-    var rec = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), date: yaDate.value, amount: amount, type: yaKind, comment: yaComment.value.trim(), partner: (yaKind === "ytaxi" || yaKind === "yfood") ? "natalia" : whoYa, marketplace: null, purpose: null };
-    if (yaKind === "yfood_spend") {
-      rec.taxiCut = Math.round(amount * 0.1);
-      rec.foodCut = amount - rec.taxiCut;
+    var base = money(yaAmount.value);
+    if (base <= 0) { need(yaAmount); return; }
+    var rec = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), date: yaDate.value, amount: base, type: yaKind, comment: yaComment.value.trim(), partner: (yaKind === "ytaxi" || yaKind === "yfood") ? "natalia" : whoYa, marketplace: null, purpose: null };
+    var q = yaQuote(yaKind, base);
+    if (q) {
+      rec.base = base;
+      rec.amount = q.total;
+      rec.foodCut = q.food;
+      rec.taxiCut = q.taxi;
+      rec.fee = q.fee;
+      rec.vat = q.vat;
     }
     tx.push(rec);
-    yaAmount.value = ""; yaComment.value = ""; persist();
+    yaAmount.value = ""; yaComment.value = ""; paintYaPreview(); persist();
   };
   spendForm.onsubmit = function (e) {
     e.preventDefault();
