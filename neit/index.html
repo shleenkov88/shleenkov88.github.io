@@ -336,8 +336,8 @@
       pointer-events: none;
     }
     .desk button[data-sheet="fuel"] img { background: #fff; border-radius: 4px; }
-    .desk button[data-sheet="ym"] img,
     .desk button[data-sheet="wb"] img { background: #000; border-radius: 4px; }
+    .desk button[data-sheet="ym"] img,
     .desk button[data-sheet="ya"] img { background: #FFEF05; border-radius: 4px; }
     .desk button span {
       font-size: 10px;
@@ -388,12 +388,7 @@
       border-radius: 10px;
       background: #111;
     }
-    .place[data-place="ym"] .place-logo {
-      object-fit: contain;
-      background: #000;
-      padding: 8px 14px;
-      box-sizing: border-box;
-    }
+    .place[data-place="ym"] .place-logo,
     .place[data-place="ya"] .place-logo {
       object-fit: contain;
       background: #FFEF05;
@@ -599,7 +594,7 @@
   <div class="card"><div class="label">Пришло</div><div class="val" id="sIncome">0 ₽</div></div>
   <div class="card"><div class="label">Касса</div><div class="val" id="sCash">0 ₽</div><div class="tiny" id="sCashNote">на руках</div><div class="tiny" id="sCashRes" style="display:none;margin-top:4px"></div></div>
   <div class="card" id="headFuel"><div class="label with-logo"><img class="gpn-sm" src="gazprom-neft-mark.png" alt="">Топливо</div><div class="val" id="sCard">0 ₽</div><div class="tiny">на карте</div></div>
-  <div class="card" id="headYm"><div class="label with-logo"><img class="ym-sm" src="ym-mark.png" alt="">Я.Маркет</div><div class="val" id="sYmHead">0 ₽</div><div class="tiny">на депозите</div></div>
+  <div class="card" id="headYm"><div class="label with-logo"><img class="ya-sm" src="ya.png?v=2" alt="">Яндекс</div><div class="val" id="sYmHead">0 ₽</div><div class="tiny">как раньше</div></div>
   <div class="card" id="headYaTaxi"><div class="label with-logo"><img class="ya-sm" src="ya.png?v=2" alt="">Такси</div><div class="val" id="sYaTaxiHead">0 ₽</div><div class="tiny">счёт Go</div></div>
   <div class="card" id="headYaFood"><div class="label with-logo"><img class="ya-sm" src="ya.png?v=2" alt="">Еда</div><div class="val" id="sYaFoodHead">0 ₽</div><div class="tiny">счёт Go</div></div>
 </div>
@@ -665,7 +660,7 @@
 
 <section class="card" id="secCharts">
   <h2>Расходы</h2>
-  <p class="tiny" style="margin-top:4px;margin-bottom:12px">Ozon, Wildberries, Я.Маркет, Яндекс, топливо и прочее — кто сколько потратил</p>
+  <p class="tiny" style="margin-top:4px;margin-bottom:12px">Ozon, Wildberries, старый Яндекс, Яндекс Go, топливо и прочее — кто сколько потратил</p>
   <div class="donut-row">
     <div class="donut-card on" data-who="nastya">
       <div class="donut" id="donutNastya">
@@ -694,7 +689,7 @@
 
 <div class="desk" id="desk">
   <button type="button" data-sheet="fuel"><img src="gazprom-neft.png" alt=""><span>Топливо</span></button>
-  <button type="button" data-sheet="ym"><img src="ym.png" alt=""><span>Маркет</span></button>
+  <button type="button" data-sheet="ym"><img src="ya.png?v=2" alt=""><span>Раньше</span></button>
   <button type="button" data-sheet="ya"><img src="ya.png?v=2" alt=""><span>Яндекс</span></button>
   <button type="button" data-sheet="ozon"><img src="ozon.jpg" alt=""><span>Ozon</span></button>
   <button type="button" data-sheet="wb"><img src="wb.png" alt=""><span>WB</span></button>
@@ -742,10 +737,10 @@
 
 <section class="card sheet" id="secYm">
   <div class="fuel-head">
-    <img class="ym-full" src="ym.png" alt="Яндекс Маркет">
+    <img class="ya-full" src="ya.png?v=2" alt="Яндекс">
     <div>
-      <h2>Я.Маркет</h2>
-      <div class="tiny">депозит площадки · с доли после покупки</div>
+      <h2>Яндекс, как раньше</h2>
+      <div class="tiny">один общий счёт. Раньше сюда писали и еду, и такси</div>
     </div>
   </div>
   <div class="grid3" style="margin-top:12px">
@@ -755,22 +750,22 @@
   </div>
   <form id="ymForm">
     <div class="ops" id="ymOps">
-      <button type="button" class="op" data-ym="ym" id="ymTopupBtn">Пополнить депозит</button>
-      <button type="button" class="op on" data-ym="ym_spend">Покупка с депозита</button>
+      <button type="button" class="op" data-ym="ym" id="ymTopupBtn">Пополнить общий счёт</button>
+      <button type="button" class="op on" data-ym="ym_spend">Списать со счёта</button>
     </div>
     <div id="ymWhoWrap">
       <div class="ops">
-        <button type="button" class="op on" data-ymfor="nastya">Купила Настя</button>
-        <button type="button" class="op" data-ymfor="natalia">Купила Наташа</button>
+        <button type="button" class="op on" data-ymfor="nastya">Настя</button>
+        <button type="button" class="op" data-ymfor="natalia">Наташа</button>
       </div>
     </div>
     <div class="grid2">
       <div><label>Сумма, ₽</label><input id="ymAmount" type="text" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" autocomplete="off" /></div>
       <div><label>Дата</label><input id="ymDate" type="date" required /></div>
     </div>
-    <div><label>Что купили</label><input id="ymComment" placeholder="Чайник, набор посуды" /></div>
-    <button class="primary" type="submit" id="ymSubmit">Записать покупку</button>
-    <p class="tiny">Пополнение только кладёт деньги на Я.Маркет — с зарплаты ещё не снимает. Покупка списывает депозит и долю той, кто купил.</p>
+    <div><label>Что это было</label><input id="ymComment" placeholder="Еда или такси, как раньше" /></div>
+    <button class="primary" type="submit" id="ymSubmit">Записать списание</button>
+    <p class="tiny">Это не магазин и не новые счета Go. Раньше еда и такси списывались отсюда целиком, без 10%. Новую поездку или заказ лучше писать в «Яндекс Go». Пополнение только кладёт деньги на этот старый счёт.</p>
   </form>
   <details class="hist">
     <summary>История</summary>
@@ -783,7 +778,7 @@
     <img class="ya-full" src="ya.png?v=2" alt="Яндекс Go">
     <div>
       <h2>Яндекс Go</h2>
-      <div class="tiny">счета такси и еды отдельно от депозита Маркета</div>
+      <div class="tiny">новые счета такси и еды. Старые записи — в «Яндекс, как раньше»</div>
     </div>
   </div>
   <p class="label" style="margin-top:14px">Счёт такси</p>
@@ -806,7 +801,7 @@
         <button type="button" class="op" data-ya="yfood" id="yaFoodTopBtn">На счёт еды</button>
       </div>
     </div>
-    <p class="tiny" id="yaTopNote" style="display:none">Пополнение такси и еды пишет Наташа. На депозит Я.Маркета эти деньги не попадают.</p>
+    <p class="tiny" id="yaTopNote" style="display:none">Пополнение такси и еды пишет Наташа. Это новые счета, не старый общий Яндекс.</p>
     <div>
       <p class="label">Списание</p>
       <div class="ops">
@@ -826,7 +821,7 @@
     </div>
     <div><label>Комментарий</label><input id="yaComment" placeholder="Откуда и куда" /></div>
     <button class="primary" type="submit" id="yaSubmit">Записать поездку</button>
-    <p class="tiny">Пополнение такси не трогает еду и не трогает Я.Маркет. Пополнение еды — только счёт еды. Поездка списывает такси целиком. Заказ еды: 90% с еды и 10% с такси, с доли снимается вся сумма.</p>
+    <p class="tiny">Пополнение такси не трогает еду и не трогает старый общий счёт. Пополнение еды — только счёт еды. Поездка списывает такси целиком. Заказ еды: 90% с еды и 10% с такси, с доли снимается вся сумма.</p>
   </form>
   <details class="hist">
     <summary>История</summary>
@@ -916,12 +911,12 @@
   <details class="hist help">
     <summary>Как пользоваться</summary>
     <div class="help-body">
-      <p><b>Кто что пишет.</b> Покупки и заправки — обе. Приход денег, выдачу на руки, пополнение карты и депозита пишет только Наташа: кнопка «Войти».</p>
+      <p><b>Кто что пишет.</b> Покупки, поездки, еду и заправки пишут обе. Приход, выдачу и пополнение счетов пишет только Наташа: кнопка «Войти».</p>
       <p><b>Как делим.</b> С прихода Насте 70%, Наташе 30%. Потом с доли каждой снимаются её покупки и заправки.</p>
-      <p><b>Топливо, Я.Маркет и Яндекс.</b> Пополнение только кладёт деньги на карту, депозит или счёт — зарплату ещё не трогает. Списывается, когда заправились, купили, поехали или заказали еду, и только у той, кто потратила. У еды 10% заказа Яндекс снимает со счёта такси, остальное — со счёта еды.</p>
+      <p><b>Топливо и Яндекс.</b> Пополнение кладёт деньги на карту или счёт и ещё не трогает долю. «Яндекс, как раньше» — один общий счёт: раньше с него целиком писали и еду, и такси. «Яндекс Go» — новые счета. Поездка списывает только такси. Заказ еды списывает 90% с еды и 10% с такси, а с доли снимается вся сумма.</p>
       <p><b>Ozon, Wildberries и Прочее.</b> Сразу с доли той, кто купила.</p>
       <p><b>Площадки.</b> Под диаграммами знаки. Открыта одна форма, повторное нажатие её прячет.</p>
-      <p><b>Цифры в шапке.</b> Пришло — все поступления. Касса = пришло минус выданные зарплаты, покупки, топливо, Я.Маркет и счета Яндекс Go. Если там минус — расходов и отложенного больше, чем пришло. Топливо и Я.Маркет — сколько лежит на карте и депозите. Такси и еда — остатки двух счетов Go, это не депозит Маркета.</p>
+      <p><b>Цифры в шапке.</b> Пришло — все поступления. Касса = пришло минус выдачи, покупки, топливо и все счета Яндекса. «Яндекс, как раньше» — остаток старого общего счёта. Такси и еда — остатки новых счетов Go.</p>
       <p><b>История.</b> В каждом блоке открывается стрелкой. Полный список — вкладка «История». CSV — таблица в Excel. «Сброс» сначала скачивает архив, потом очищает. «Вернуть» загружает этот архив.</p>
       <p><b>Дата</b> сама ставит сегодняшний день. Если запись за вчера — дату можно сменить.</p>
     </div>
@@ -940,14 +935,14 @@
   var CATS = {
     ozon: { name: "Ozon", short: "OZ", color: "#005BFF", img: "ozon.jpg", sec: "secOzon" },
     wb: { name: "Wildberries", short: "WB", color: "#CB11AB", img: "wb.png", sec: "secWb" },
-    ym: { name: "Яндекс Маркет", short: "YM", color: "#FFCC00", img: "ym.png", sec: "secYm" },
+    ym: { name: "Яндекс раньше", short: "Я", color: "#FFCC00", img: "ya.png?v=2", sec: "secYm" },
     ya: { name: "Яндекс", short: "Я", color: "#FC3F1D", img: "ya.png?v=2", sec: "secYa" },
     fuel: { name: "Топливо", short: "ГП", color: "#1177C1", img: "gazprom-neft.png", sec: "secFuel" },
     other: { name: "Прочее", short: "Пр", color: "#9B1B4A", img: "other.jpg", sec: "secOther" }
   };
   var PLACES = { ozon: CATS.ozon, wb: CATS.wb, ym: CATS.ym, other: CATS.other };
   var PURP = { ads: "Реклама", commission: "Комиссия", goods: "Закупка", delivery: "Доставка", pack: "Упаковка", other: "Прочее" };
-  var LABELS = { income: "пришло", fuel: "на карту", fuel_spend: "заправка", expense: "потратили", market: "покупка", salary: "на руки", personal: "изъятие", ym: "депозит Я.Маркет", ym_spend: "с Я.Маркета", ytaxi: "на счёт такси", yfood: "на счёт еды", ytaxi_spend: "такси", yfood_spend: "еда" };
+  var LABELS = { income: "пришло", fuel: "на карту", fuel_spend: "заправка", expense: "потратили", market: "покупка", salary: "на руки", personal: "изъятие", ym: "на старый Яндекс", ym_spend: "со старого Яндекса", ytaxi: "на счёт такси", yfood: "на счёт еды", ytaxi_spend: "такси", yfood_spend: "еда" };
   firebase.initializeApp({ apiKey: "AIzaSyCSME5fUFOS6R80-2-wEgOyAUyJx1M0a1A", authDomain: "neit-41882.firebaseapp.com", projectId: "neit-41882", storageBucket: "neit-41882.firebasestorage.app", messagingSenderId: "478613249008", appId: "1:478613249008:web:42f214670ccc00a4935b35", databaseURL: "https://neit-41882-default-rtdb.europe-west1.firebasedatabase.app/" });
   var ref = firebase.database().ref("transactions");
   var tx = [];
@@ -1287,7 +1282,7 @@
     fuelWhoWrap.style.display = fuelKind === "fuel_spend" ? "block" : "none";
     fuelSubmit.textContent = fuelKind === "fuel" ? "Положить на карту" : "Записать заправку";
     ymWhoWrap.style.display = ymKind === "ym_spend" ? "block" : "none";
-    ymSubmit.textContent = ymKind === "ym" ? "Пополнить депозит" : "Записать покупку";
+    ymSubmit.textContent = ymKind === "ym" ? "Пополнить общий счёт" : "Записать списание";
     yaWhoWrap.style.display = (yaKind === "ytaxi" || yaKind === "yfood") ? "none" : "block";
     yaSubmit.textContent = yaKind === "yfood_spend" ? "Записать заказ" : (yaKind === "ytaxi" ? "Положить на такси" : (yaKind === "yfood" ? "Положить на еду" : "Записать поездку"));
     form.style.display = director ? "grid" : "none";
@@ -1305,7 +1300,7 @@
     var reserve = m.card + m.ymCard + m.yaTaxiCard + m.yaFoodCard;
     var held = [];
     if (m.card) held.push("топливо " + rub(m.card));
-    if (m.ymCard) held.push("Я.Маркет " + rub(m.ymCard));
+    if (m.ymCard) held.push("старый Яндекс " + rub(m.ymCard));
     if (m.yaTaxiCard) held.push("такси " + rub(m.yaTaxiCard));
     if (m.yaFoodCard) held.push("еда " + rub(m.yaFoodCard));
     sCashRes.style.display = reserve > 0 ? "block" : "none";
@@ -1520,7 +1515,7 @@
   group("#ymForm [data-ym]", "data-ym", function (v) {
     ymKind = v;
     ymWhoWrap.style.display = v === "ym_spend" ? "block" : "none";
-    ymSubmit.textContent = v === "ym" ? "Пополнить депозит" : "Записать покупку";
+    ymSubmit.textContent = v === "ym" ? "Пополнить общий счёт" : "Записать списание";
   });
   group("#fuelWhoWrap [data-fuelfor]", "data-fuelfor", function (v) { whoFuel = v; });
   group("#ymWhoWrap [data-ymfor]", "data-ymfor", function (v) { whoYm = v; });
